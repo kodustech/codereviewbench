@@ -58,12 +58,14 @@ ${meta.totalModels} models, ${meta.totalCases} merged pull requests, ${meta.tota
 Repositories: ${meta.repos.join(', ')}.
 Languages: ${meta.languages.join(', ')}.
 Review modes: balanced (${MODE_DESCRIPTIONS.balanced.toLowerCase()}) and heavy (${MODE_DESCRIPTIONS.heavy.toLowerCase()})
-Judge: ${meta.judges.map(judgeLabel).join(', ')}, validated against Claude Opus 5.5 (agreed on 249 of 252 comments).
+Judge: ${meta.judges.map(judgeLabel).join(', ')}.
 Runs: ${meta.firstRunAt?.slice(0, 10)} to ${meta.lastRunAt?.slice(0, 10)}. Data generated ${meta.generatedAt}.
 
 Gold set: the same 30 PRs as the earlier version of this benchmark, with the real
-problems re-labelled by Kodus (Claude Opus plus a second reviewer, debated where
-they disagreed): ${meta.totalGoldens} valid true positives.
+problems labelled by Kodus (Claude Opus plus a second reviewer, debated where
+they disagreed), including real bugs first raised by the benchmarked models. A bug
+counts when the upstream project fixed it, when its code was later removed, or when
+running the code reproduced it: ${meta.totalGoldens} valid true positives.
 
 Recall is valid true positives found divided by ${meta.totalGoldens}. Precision is
 published comments that match a valid true positive divided by all published

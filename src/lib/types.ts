@@ -144,7 +144,7 @@ export interface Finding {
   description: string;
 }
 
-/** One gold-v3 true positive, found or not by this run. */
+/** One gold true positive, found or not by this run. */
 export interface GoldenDetail {
   issueId: string;
   text: string;
