@@ -16,6 +16,7 @@ export const DISPLAY_NAMES: Record<string, { name: string; provider: string }> =
   'claude-sonnet-5.5': { name: 'Claude Sonnet 5.5', provider: 'Anthropic' },
   'claude-opus-5.5': { name: 'Claude Opus 5.5', provider: 'Anthropic' },
   'qwen3.8-27b': { name: 'Qwen3.8 27B', provider: 'Alibaba' },
+  'amazon-ergo-1.0': { name: 'Amazon Ergo 1.0', provider: 'Amazon' },
 };
 
 export const V3_ROSTER = Object.keys(DISPLAY_NAMES);
@@ -39,6 +40,7 @@ export const MODE_DESCRIPTIONS: Record<ReviewMode, string> = {
 /** Judge model id (as in the scorecard) → display name. */
 export const JUDGE_LABELS: Record<string, string> = {
   'claude-haiku-5-5': 'Claude Haiku 5.5',
+  'claude-opus-5-5': 'Claude Opus 5.5',
 };
 
 export function judgeLabel(id: string | null | undefined): string {
@@ -75,7 +77,7 @@ export function providerOf(modelId: string): string {
  *  de referencia da skill dataviz, na ordem dela, e passam todas as checagens
  *  de scripts/validate_palette.js contra o painel #0f1011 (banda de
  *  luminancia, croma, CVD >= 8 nos adjacentes, visao normal >= 15, contraste).
- *  Zhipu e xAI sao a 9a/10a serie: cinza neutro, e a identidade vem do nome
+ *  Zhipu, xAI e Amazon sao a 9a a 11a serie: cinza neutro, e a identidade vem do nome
  *  sempre escrito ao lado (segunda codificacao), nunca da cor. */
 export const PROVIDER_COLORS: Record<string, string> = {
   Alibaba: '#3987e5',
@@ -88,6 +90,7 @@ export const PROVIDER_COLORS: Record<string, string> = {
   OpenAI: '#e66767',
   Zhipu: '#8b939c',
   xAI: '#8b939c',
+  Amazon: '#8b939c',
 };
 
 export const REPO_LABELS: Record<string, string> = {

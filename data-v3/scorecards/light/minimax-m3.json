@@ -1,5 +1,5 @@
 {
- "benchmarkVersion": "light-30-gold-v3",
+ "benchmarkVersion": "light-30-gold-v7",
  "run": {
   "harness": {
    "name": "kodus",
@@ -22,21 +22,21 @@
   "mode": "balanced"
  },
  "judge": {
-  "model": "claude-haiku-5-5",
-  "gold": "gold-v3",
+  "model": "claude-opus-5-5",
+  "gold": "gold-v7",
   "rule": "same problem at the same place; each valid TP once; everything else FP"
  },
  "aggregate": {
   "cases": 30,
   "casesScored": 30,
-  "recallMicro": 0.19834710743801653,
-  "precisionMicro": 0.38095238095238093,
-  "f1Micro": 0.2608695652173913,
-  "f2Micro": 0.2193784277879342,
-  "recallMacro": 0.17173913043478264,
-  "precisionMacro": 0.3897777777777777,
-  "goldensTotal": 121,
-  "goldensMatched": 24,
+  "recallMicro": 0.15677966101694915,
+  "precisionMicro": 0.5873015873015873,
+  "f1Micro": 0.24749163879598662,
+  "f2Micro": 0.18371400198609733,
+  "recallMacro": 0.17158347933201734,
+  "precisionMacro": 0.5977777777777777,
+  "goldensTotal": 236,
+  "goldensMatched": 37,
   "comments": 63,
   "usage": {
    "inputTokens": 30741966,
@@ -52,10 +52,10 @@
    "caseId": "fix-handle-collective-multiple-host-on-destinationcalendar-cal-com",
    "status": "scored",
    "metrics": {
-    "recall": 0.2222222222222222,
+    "recall": 0.1,
     "precision": 0.4,
     "matched": 2,
-    "goldens": 9,
+    "goldens": 20,
     "findings": 5,
     "tpFindings": 2,
     "fpFindings": 3,
@@ -83,6 +83,11 @@
       "severity": "high"
      },
      {
+      "issueId": "fix-handle-collective-multiple-host-on-destinationcalendar-cal-com#06",
+      "text": "Claims updateAllCalendarEvents passes an undefined credential to updateEvent when reference.credentialId points to a credential that cannot be found.",
+      "severity": "medium"
+     },
+     {
       "issueId": "fix-handle-collective-multiple-host-on-destinationcalendar-cal-com#08",
       "text": "For collective events whose organizer has no destination calendar, destinationCalendar is null and the optional push drops all other hosts' destination calendars, so those hosts never get calendar events.",
       "severity": "high"
@@ -98,14 +103,64 @@
       "severity": "high"
      },
      {
+      "issueId": "fix-handle-collective-multiple-host-on-destinationcalendar-cal-com#14",
+      "text": "Google createEvent picks the target calendar only by matching credentialId, so destination calendars without a credentialId are ignored and events are created on the primary calendar instead.",
+      "severity": "high"
+     },
+     {
+      "issueId": "fix-handle-collective-multiple-host-on-destinationcalendar-cal-com#15",
+      "text": "For destination calendars without a credentialId, createEvent is called without the externalId, so the booking reference is stored with an undefined externalCalendarId.",
+      "severity": "medium"
+     },
+     {
       "issueId": "fix-handle-collective-multiple-host-on-destinationcalendar-cal-com#sncc-01",
       "text": "When cancelling a recurring booking with multiple calendar references, the recurring-event deletion over all remaining bookings and credentials runs once per reference, causing duplicate delete calls and errors.",
+      "severity": "medium"
+     },
+     {
+      "issueId": "fix-handle-collective-multiple-host-on-destinationcalendar-cal-com#sncc-03",
+      "text": "loadUsers forwards raw Prisma error messages to the client in a 400 response, exposing internal model and query details.",
       "severity": "medium"
      },
      {
       "issueId": "fix-handle-collective-multiple-host-on-destinationcalendar-cal-com#prod-01",
       "text": "In Google createEvent, when no destination calendar matches the credentialId, the hangout-link events.patch is called with an undefined calendarId and fails, so the Meet link is not added to the event description.",
       "severity": "medium"
+     },
+     {
+      "issueId": "fix-handle-collective-multiple-host-on-destinationcalendar-cal-com#kimip-01",
+      "text": "When rescheduling merges into a new booking, only the first old `_calendar` reference is deleted via `.find()`, leaving stale events on other hosts' calendars for collective bookings; iterate all old calendar references.",
+      "severity": "high"
+     },
+     {
+      "issueId": "fix-handle-collective-multiple-host-on-destinationcalendar-cal-com#gap-N1",
+      "text": "CalendarEvent.destinationCalendar became an array and evt is spread into webhook payloads, so payload.destinationCalendar changes from an object/null to an array and subscribers reading .externalId or .integration break.",
+      "severity": "high"
+     },
+     {
+      "issueId": "fix-handle-collective-multiple-host-on-destinationcalendar-cal-com#v4-N5",
+      "text": "createAllCalendarEvents awaits the credential lookup and createEvent for each destination calendar in sequence, so collective booking latency grows linearly with host count.",
+      "severity": "medium"
+     },
+     {
+      "issueId": "fix-handle-collective-multiple-host-on-destinationcalendar-cal-com#v4-N6",
+      "text": "The Stripe and PayPal payment-success handlers build destinationCalendar as a one-element array (booking or organizer calendar) before EventManager.create, so paid collective bookings create the calendar event only for the organizer and not for the other hosts.",
+      "severity": "high"
+     },
+     {
+      "issueId": "fix-handle-collective-multiple-host-on-destinationcalendar-cal-com#v4-N7",
+      "text": "Google createEvent selects the target calendar by credentialId only while the booking reference stores the destination's externalId; when two destination calendars share a credential the event is inserted into the first match but the reference records the other calendar, breaking later updates/deletes.",
+      "severity": "medium"
+     },
+     {
+      "issueId": "fix-handle-collective-multiple-host-on-destinationcalendar-cal-com#v4-N9",
+      "text": "In createAllCalendarEvents the no-credentialId branch runs per destination and reuses the organizer's credentials filtered by integration, so several same-integration destinations without credentialId create duplicate events on the organizer's calendar.",
+      "severity": "medium"
+     },
+     {
+      "issueId": "fix-handle-collective-multiple-host-on-destinationcalendar-cal-com#ergo-01",
+      "text": "For collective bookings, CalDAV/Apple createEvent matches calendars only against the main host's destination externalId, so other hosts' calendars are filtered out and they silently get no calendar event.",
+      "severity": "high"
      }
     ]
    },
@@ -123,13 +178,13 @@
    "caseId": "add-guest-management-functionality-to-existing-bookings-cal-com",
    "status": "scored",
    "metrics": {
-    "recall": 0.25,
-    "precision": 0.4,
-    "matched": 2,
-    "goldens": 8,
+    "recall": 0.16666666666666666,
+    "precision": 0.6,
+    "matched": 3,
+    "goldens": 18,
     "findings": 5,
-    "tpFindings": 2,
-    "fpFindings": 3,
+    "tpFindings": 3,
+    "fpFindings": 2,
     "matchedGoldens": [
      {
       "issueId": "add-guest-management-functionality-to-existing-bookings-cal-com#01",
@@ -139,6 +194,11 @@
      {
       "issueId": "add-guest-management-functionality-to-existing-bookings-cal-com#06",
       "text": "The handler passes the unfiltered guests list to sendAddGuestsEmails, which uses it to pick who gets AttendeeScheduledEmail, so existing attendees included in the request receive a new-booking confirmation instead of the add-guests email.",
+      "severity": "medium"
+     },
+     {
+      "issueId": "add-guest-management-functionality-to-existing-bookings-cal-com#14",
+      "text": "After a validation failure followed by a successful add, isInvalidEmail stays true, so the stale emails_must_be_unique_valid error shows the next time the dialog is opened.",
       "severity": "medium"
      }
     ],
@@ -154,9 +214,24 @@
       "severity": "medium"
      },
      {
+      "issueId": "add-guest-management-functionality-to-existing-bookings-cal-com#05",
+      "text": "Attendee authorization and existing-attendee dedup compare emails case-sensitively, so an attendee with differently-cased stored email is FORBIDDEN and a case-variant of an existing attendee is added again.",
+      "severity": "high"
+     },
+     {
       "issueId": "add-guest-management-functionality-to-existing-bookings-cal-com#08",
       "text": "EventManager is created with the requesting user's credentials, so when a non-organizer adds guests the organizer's calendar event is not updated (or the wrong account is used) for references without a credentialId.",
       "severity": "high"
+     },
+     {
+      "issueId": "add-guest-management-functionality-to-existing-bookings-cal-com#09",
+      "text": "Claims a failing calendar update at addGuests.handler.ts:165 aborts the mutation after guests are persisted; the calendar update path already swallows provider errors.",
+      "severity": "high"
+     },
+     {
+      "issueId": "add-guest-management-functionality-to-existing-bookings-cal-com#11",
+      "text": "The guests array has no server-side size limit, so any authorized caller, including an attendee, can add thousands of guests and trigger an unbounded batch of inserts and emails.",
+      "severity": "medium"
      },
      {
       "issueId": "add-guest-management-functionality-to-existing-bookings-cal-com#16",
@@ -169,9 +244,39 @@
       "severity": "medium"
      },
      {
+      "issueId": "add-guest-management-functionality-to-existing-bookings-cal-com#sncc-01",
+      "text": "The addGuests FORBIDDEN error uses the translation key you_do_not_have_permission, which is missing from the locale files, so the dialog shows the raw key to users.",
+      "severity": "low"
+     },
+     {
+      "issueId": "add-guest-management-functionality-to-existing-bookings-cal-com#musep-01",
+      "text": "addGuests does not check the booking status, so guests can be added to cancelled or rejected bookings, which updates calendars and emails invitations for events that no longer exist.",
+      "severity": "high"
+     },
+     {
       "issueId": "add-guest-management-functionality-to-existing-bookings-cal-com#kimi-01",
       "text": "Guest email uniqueness is checked case-sensitively, so case variants of the same address are accepted as distinct guests (and slip past the lowercased blacklist).",
       "severity": "high"
+     },
+     {
+      "issueId": "add-guest-management-functionality-to-existing-bookings-cal-com#v4-N1",
+      "text": "addGuestsHandler fetches the organizer with findFirstOrThrow on booking.userId || 0; bookings with a null userId make the lookup throw an unhandled Prisma error, returned as a 500 instead of a handled TRPCError.",
+      "severity": "medium"
+     },
+     {
+      "issueId": "add-guest-management-functionality-to-existing-bookings-cal-com#v4-N3",
+      "text": "Claimed: different errors for unknown vs unauthorized booking ids let any authenticated user enumerate valid booking ids.",
+      "severity": "medium"
+     },
+     {
+      "issueId": "add-guest-management-functionality-to-existing-bookings-cal-com#v4-N9",
+      "text": "The add-guests action and handler ignore eventType.disableGuests and seatsPerTimeSlot, so guests can be added to events where guests are disabled and to seated events without a seat record.",
+      "severity": "medium"
+     },
+     {
+      "issueId": "add-guest-management-functionality-to-existing-bookings-cal-com#v4-N10",
+      "text": "sendAddGuestsEmails builds attendee emails without showAttendees, so for seated events the email hides other attendees even when seatsShowAttendees is enabled.",
+      "severity": "medium"
      }
     ]
    },
@@ -189,17 +294,22 @@
    "caseId": "oauth-credential-sync-and-app-integration-enhancements-cal-com",
    "status": "scored",
    "metrics": {
-    "recall": 0.4444444444444444,
-    "precision": 0.4444444444444444,
-    "matched": 4,
-    "goldens": 9,
+    "recall": 0.3684210526315789,
+    "precision": 0.7777777777777778,
+    "matched": 7,
+    "goldens": 19,
     "findings": 9,
-    "tpFindings": 4,
-    "fpFindings": 5,
+    "tpFindings": 7,
+    "fpFindings": 2,
     "matchedGoldens": [
      {
       "issueId": "oauth-credential-sync-and-app-integration-enhancements-cal-com#02",
       "text": "The webhook parses the body with zod .parse and decrypts/JSON-parses the keys without error handling, so invalid payloads produce 500 errors instead of 400 responses.",
+      "severity": "medium"
+     },
+     {
+      "issueId": "oauth-credential-sync-and-app-integration-enhancements-cal-com#03",
+      "text": "The webhook's non-atomic findFirst-then-create lets concurrent deliveries for the same user and app insert duplicate credential rows.",
       "severity": "medium"
      },
      {
@@ -210,6 +320,16 @@
      {
       "issueId": "oauth-credential-sync-and-app-integration-enhancements-cal-com#08",
       "text": "minimumTokenResponseSchema uses computed keys from z.string().toString(), which produce a literal key rather than a wildcard, so the sync-mode schema does not validate or keep expiry and other token fields as intended.",
+      "severity": "medium"
+     },
+     {
+      "issueId": "oauth-credential-sync-and-app-integration-enhancements-cal-com#09",
+      "text": "In sync mode refreshOAuthTokens returns a raw fetch Response, but callers expect their provider-specific shapes (res.data, axios .data, HubspotToken), so token refresh breaks for Google, Zoho and HubSpot when credential sharing is on.",
+      "severity": "high"
+     },
+     {
+      "issueId": "oauth-credential-sync-and-app-integration-enhancements-cal-com#15",
+      "text": "Zoho Bigin passes the credential id instead of the user id to refreshOAuthTokens, so the sync endpoint receives the wrong calcomUserId.",
       "severity": "medium"
      },
      {
@@ -243,6 +363,41 @@
       "issueId": "oauth-credential-sync-and-app-integration-enhancements-cal-com#opa-01",
       "text": "The app-credential webhook looks up appStoreMetadata by app.slug, but the map is keyed by dirName, so apps whose slug differs from their directory (e.g. google-calendar) always get a 404 and their credentials cannot be synced.",
       "severity": "high"
+     },
+     {
+      "issueId": "oauth-credential-sync-and-app-integration-enhancements-cal-com#gap-N2",
+      "text": "Webex refresh is routed through refreshOAuthTokens but still validated with the strict webexRefreshedTokenSchema, so the minimal sync-endpoint response fails parsing and Webex refresh breaks for shared credentials.",
+      "severity": "high"
+     },
+     {
+      "issueId": "oauth-credential-sync-and-app-integration-enhancements-cal-com#v4-N2",
+      "text": "The webhook updates the first credential matching userId+appId, but a user can have several credentials for the same app and the payload carries no credential identifier, so the wrong account's key can be overwritten while the intended one stays stale.",
+      "severity": "high"
+     },
+     {
+      "issueId": "oauth-credential-sync-and-app-integration-enhancements-cal-com#v4-N3",
+      "text": "The webhook writes new keys without resetting the credential's invalid flag, so a credential previously marked invalid (e.g. after invalid_grant) remains excluded from calendar operations even after the source of truth pushes valid keys.",
+      "severity": "medium"
+     },
+     {
+      "issueId": "oauth-credential-sync-and-app-integration-enhancements-cal-com#v4-N6",
+      "text": "Zoom sends appSlug \"zoomvideo\" (the directory name) to the credential sync endpoint, but the app's slug and stored credentials use \"zoom\", so the sync service and the webhook (app lookup by slug) cannot resolve Zoom and token sync fails.",
+      "severity": "high"
+     },
+     {
+      "issueId": "oauth-credential-sync-and-app-integration-enhancements-cal-com#v4-N7",
+      "text": "Salesforce refreshes directly against Salesforce but parses the response with the minimum sync schema when credential sync is enabled, stripping instance_url and other fields from the stored key, so subsequent jsforce connections have no instance URL and the integration breaks.",
+      "severity": "high"
+     },
+     {
+      "issueId": "oauth-credential-sync-and-app-integration-enhancements-cal-com#v4-N9",
+      "text": "With credential sync configured, parseRefreshTokenResponse always uses the minimum schema even when refreshOAuthTokens fell back to the provider (team credentials with userId null), so provider responses skip app-specific validation and transforms such as Office365's expires_in conversion.",
+      "severity": "medium"
+     },
+     {
+      "issueId": "oauth-credential-sync-and-app-integration-enhancements-cal-com#v4-N12",
+      "text": "For MS Teams, a sync-endpoint response without expires_in makes the existing fallback set expiry_date to now and replace the stored key with only access_token/expiry_date, so every Teams call triggers another refresh and credential write and the refresh_token is lost.",
+      "severity": "medium"
      }
     ]
    },
@@ -260,10 +415,10 @@
    "caseId": "sms-workflow-reminder-retry-count-tracking-cal-com",
    "status": "scored",
    "metrics": {
-    "recall": 0.2,
+    "recall": 0.16666666666666666,
     "precision": 1.0,
     "matched": 1,
-    "goldens": 5,
+    "goldens": 6,
     "findings": 1,
     "tpFindings": 1,
     "fpFindings": 0,
@@ -294,6 +449,11 @@
       "issueId": "sms-workflow-reminder-retry-count-tracking-cal-com#e2b-01",
       "text": "SMS-sending locks are counted as failed scheduling attempts: scheduleSMS returns undefined for locked users/teams, retryCount is incremented, and after two cron runs the retryCount > 1 cleanup deletes future reminders even if sending is later unlocked.",
       "severity": "high"
+     },
+     {
+      "issueId": "sms-workflow-reminder-retry-count-tracking-cal-com#gap-N1",
+      "text": "scheduleWhatsappReminders never increments retryCount on Twilio failure, so failing WhatsApp reminders are retried on every cron run and never reach the retryCount > 1 cleanup added for SMS.",
+      "severity": "medium"
      }
     ]
    },
@@ -311,19 +471,55 @@
    "caseId": "feat-2fa-backup-codes-cal-com",
    "status": "scored",
    "metrics": {
-    "recall": 0.0,
-    "precision": 0.0,
-    "matched": 0,
-    "goldens": 1,
+    "recall": 0.125,
+    "precision": 0.5,
+    "matched": 1,
+    "goldens": 8,
     "findings": 2,
-    "tpFindings": 0,
-    "fpFindings": 2,
-    "matchedGoldens": [],
+    "tpFindings": 1,
+    "fpFindings": 1,
+    "matchedGoldens": [
+     {
+      "issueId": "feat-2fa-backup-codes-cal-com#07",
+      "text": "Backup-code consumption is a non-atomic read-modify-write, so concurrent logins can accept the same backup code more than once or overwrite each other's removal.",
+      "severity": "high"
+     }
+    ],
     "missedGoldens": [
      {
       "issueId": "feat-2fa-backup-codes-cal-com#01",
       "text": "The credentials authorize() skips the password check when any totpCode is present, and the new backup-code branch never validates that totpCode, so a backup code plus a dummy totpCode logs in without the account password.",
       "severity": "critical"
+     },
+     {
+      "issueId": "feat-2fa-backup-codes-cal-com#02",
+      "text": "After enabling 2FA, onEnable is only called from the backup-codes Close button; dismissing the dialog by Escape/overlay never notifies the parent, so the settings page keeps showing 2FA disabled.",
+      "severity": "medium"
+     },
+     {
+      "issueId": "feat-2fa-backup-codes-cal-com#05",
+      "text": "The backup-code copy e2e test only waits for the success toast, which is shown unconditionally, so it never verifies the clipboard content.",
+      "severity": "medium"
+     },
+     {
+      "issueId": "feat-2fa-backup-codes-cal-com#gap-N1",
+      "text": "The hand-built `mockUser: User` fixture in inviteMemberUtils.test.ts lacks the new backupCodes field, so it no longer satisfies the Prisma User type and type-checking that file fails.",
+      "severity": "high"
+     },
+     {
+      "issueId": "feat-2fa-backup-codes-cal-com#gapb-N5",
+      "text": "The backup-code field became a PasswordField but keeps an explicit type=\"password\" prop that overrides the internal visibility state, so the show/hide toggle never unmasks the input.",
+      "severity": "low"
+     },
+     {
+      "issueId": "feat-2fa-backup-codes-cal-com#v4-N2",
+      "text": "EnableTwoFactorModal resets its step only from the footer buttons; dismissing the new backup-codes step via Escape or overlay leaves step at DisplayBackupCodes (and skips onEnable, so the settings switch is not refreshed), so reopening the enable modal shows the old backup-codes screen instead of the password step.",
+      "severity": "medium"
+     },
+     {
+      "issueId": "feat-2fa-backup-codes-cal-com#v4-N3",
+      "text": "In lost-access mode the backup-code field's native required/length attributes are inert because the login form uses noValidate and has no RHF/zod rule for backupCode; submitting an empty code returns SecondFactorRequired, which the client handles silently, so the user gets no feedback.",
+      "severity": "medium"
      }
     ]
    },
@@ -381,13 +577,13 @@
    "caseId": "enhance-embed-url-handling-and-validation-system-discourse-cursor",
    "status": "scored",
    "metrics": {
-    "recall": 0.16666666666666666,
-    "precision": 0.5,
-    "matched": 2,
-    "goldens": 12,
+    "recall": 0.1,
+    "precision": 0.75,
+    "matched": 3,
+    "goldens": 30,
     "findings": 4,
-    "tpFindings": 2,
-    "fpFindings": 2,
+    "tpFindings": 3,
+    "fpFindings": 1,
     "matchedGoldens": [
      {
       "issueId": "enhance-embed-url-handling-and-validation-system-discourse-cursor#06",
@@ -398,9 +594,19 @@
       "issueId": "enhance-embed-url-handling-and-validation-system-discourse-cursor#30",
       "text": "Every retrieval of an article not yet embedded synchronously polls and imports the entire RSS feed, and since throttling is per URL, many different article requests repeat the full feed download and processing.",
       "severity": "medium"
+     },
+     {
+      "issueId": "enhance-embed-url-handling-and-validation-system-discourse-cursor#v4-N3",
+      "text": "PollFeed fetches feed_polling_url with Kernel#open, so a setting value starting with '|' runs a shell command on the job server. Anyone who can edit site settings gets command execution.",
+      "severity": "high"
      }
     ],
     "missedGoldens": [
+     {
+      "issueId": "enhance-embed-url-handling-and-validation-system-discourse-cursor#01",
+      "text": "The postMessage handler in embed.js checks the sender with discourseUrl.indexOf(e.origin), a substring test instead of exact origin equality, so a page on an origin that is a substring of the Discourse URL can send forged discourse-resize messages to the embedding page.",
+      "severity": "medium"
+     },
      {
       "issueId": "enhance-embed-url-handling-and-validation-system-discourse-cursor#04",
       "text": "The referer and embed_url host checks compare against SiteSetting.embeddable_host case-sensitively, so a host differing only in case is rejected even though hostnames are case-insensitive.",
@@ -427,6 +633,21 @@
       "severity": "medium"
      },
      {
+      "issueId": "enhance-embed-url-handling-and-validation-system-discourse-cursor#24",
+      "text": "The embed view formats post dates with a hard-coded strftime pattern, so users in non-English locales see English month names and a fixed order while the rest of the view is translated.",
+      "severity": "low"
+     },
+     {
+      "issueId": "enhance-embed-url-handling-and-validation-system-discourse-cursor#29",
+      "text": "The Disqus importer now creates topics through TopicEmbed.import_remote, dropping the thread's created_at and the category option and requiring a live HTTP fetch per thread, so imported topics get wrong dates/categories and a dead link aborts the import.",
+      "severity": "high"
+     },
+     {
+      "issueId": "enhance-embed-url-handling-and-validation-system-discourse-cursor#32",
+      "text": "The 'is 404 without an embed_url' spec never sets an embeddable host, so the request is rejected by ensure_embeddable before the embed_url check runs, and the test would pass even without that check.",
+      "severity": "medium"
+     },
+     {
       "issueId": "enhance-embed-url-handling-and-validation-system-discourse-cursor#33",
       "text": "The 'requires feed_polling_url' and 'requires embed_by_username' specs leave feed_polling_enabled at its false default, so they never reach the condition they name and would pass with those checks deleted.",
       "severity": "medium"
@@ -447,9 +668,74 @@
       "severity": "medium"
      },
      {
+      "issueId": "enhance-embed-url-handling-and-validation-system-discourse-cursor#musep-01",
+      "text": "TopicEmbed.import_remote fetches the embed URL with open(url).read and no timeout or size limit, so a slow or huge remote page can block the background job and exhaust memory.",
+      "severity": "medium"
+     },
+     {
       "issueId": "enhance-embed-url-handling-and-validation-system-discourse-cursor#kimip-01",
       "text": "`import_remote` fetches the embed URL with open-uri, which follows redirects, so the embeddable-host check on the initial URL can be bypassed to reach internal services (SSRF).",
       "severity": "high"
+     },
+     {
+      "issueId": "enhance-embed-url-handling-and-validation-system-discourse-cursor#gap-N1",
+      "text": "PostMover#copy recreates the first post via PostCreator without passing cook_method, so a moved raw_html (embedded/imported) first post is re-cooked through the markdown pipeline and its content changes.",
+      "severity": "medium"
+     },
+     {
+      "issueId": "enhance-embed-url-handling-and-validation-system-discourse-cursor#gapb-N1",
+      "text": "EmbedController#best renders the 'loading' placeholder and still calls discourse_expires_in 1.minute, so the anonymous cache stores the placeholder under the embed URL and visitors keep seeing 'Loading Discussion...' for up to a minute after the topic exists.",
+      "severity": "medium"
+     },
+     {
+      "issueId": "enhance-embed-url-handling-and-validation-system-discourse-cursor#gapb-N3",
+      "text": "TopicEmbed.import wraps PostCreator#create in Topic.transaction, so PostCreator's post-transaction job enqueueing (process_post, feature_topic_users, etc.) runs before the outer transaction commits, and a worker that picks up ProcessPost early finds no post and skips post-processing for the imported topic.",
+      "severity": "medium"
+     },
+     {
+      "issueId": "enhance-embed-url-handling-and-validation-system-discourse-cursor#v4-N5",
+      "text": "Post#cook returns self.raw for raw_html posts and ignores the text it is given. Callers that cook different text, such as add_topic_to_quotes.rake, store cooked output that does not match the new raw.",
+      "severity": "medium"
+     },
+     {
+      "issueId": "enhance-embed-url-handling-and-validation-system-discourse-cursor#v4-N11",
+      "text": "The embed layout writes the full request.referer into the page, and the page is anon-cached for a minute under a key without the referer. One embedding page's full URL, including query secrets, can be served to other visitors.",
+      "severity": "high"
+     },
+     {
+      "issueId": "enhance-embed-url-handling-and-validation-system-discourse-cursor#v4-N14",
+      "text": "TopicEmbed.import checks post.present? after PostCreator#create, but PostCreator returns an unsaved post when it rolls back on host spam. TopicEmbed.create! then runs with nil ids and raises, which aborts the import.",
+      "severity": "medium"
+     },
+     {
+      "issueId": "enhance-embed-url-handling-and-validation-system-discourse-cursor#v4-N16",
+      "text": "absolutize_urls calls URI(url) without a rescue, so a malformed URL that passes the http regex raises URI::InvalidURIError and aborts the PollFeed import.",
+      "severity": "medium"
+     },
+     {
+      "issueId": "enhance-embed-url-handling-and-validation-system-discourse-cursor#v4-N23",
+      "text": "topic_id_for_embed returns the stored topic_id even after the topic is deleted, and topic_embeds rows are never removed. /embed/best errors permanently for that URL, and TopicRetriever never re-creates the topic.",
+      "severity": "medium"
+     },
+     {
+      "issueId": "enhance-embed-url-handling-and-validation-system-discourse-cursor#v4-N24",
+      "text": "PollFeed always HTML-unescapes item content, so feeds that already carry literal HTML (CDATA) get their escaped entities decoded a second time. Escaped code samples become live markup in the raw_html post.",
+      "severity": "high"
+     },
+     {
+      "issueId": "enhance-embed-url-handling-and-validation-system-discourse-cursor#v4-N25",
+      "text": "EmbedController#best's anonymous cache key leaves out the referer. Within the cache window, a request from a non-embeddable or missing referer gets the cached page, including X-Frame-Options ALLOWALL, without ensure_embeddable running.",
+      "severity": "medium"
+     },
+     {
+      "issueId": "enhance-embed-url-handling-and-validation-system-discourse-cursor#v4-N26",
+      "text": "TopicRetriever#perform_retrieve runs PollFeed inline without a rescue, so a failing or malformed feed raises and aborts retrieval before the fetch_http fallback runs.",
+      "severity": "medium"
+     },
+     {
+      "issueId": "enhance-embed-url-handling-and-validation-system-discourse-cursor#ergo-01",
+      "text": "embed_url is a varchar(255) column, so importing/embedding a URL longer than 255 characters fails on insert and that page can never get its discussion topic.",
+      "severity": "medium"
      }
     ]
    },
@@ -467,10 +753,10 @@
    "caseId": "feature-can-edit-category-host-relationships-for-embedding-discourse-cursor",
    "status": "scored",
    "metrics": {
-    "recall": 0.25,
+    "recall": 0.1,
     "precision": 0.25,
     "matched": 1,
-    "goldens": 4,
+    "goldens": 10,
     "findings": 4,
     "tpFindings": 1,
     "fpFindings": 3,
@@ -482,6 +768,21 @@
      }
     ],
     "missedGoldens": [
+     {
+      "issueId": "feature-can-edit-category-host-relationships-for-embedding-discourse-cursor#02",
+      "text": "update and destroy in Admin::EmbeddableHostsController fetch the host with where(id:).first and never check for nil, so an unknown id raises NoMethodError and returns a 500 instead of not-found.",
+      "severity": "medium"
+     },
+     {
+      "issueId": "feature-can-edit-category-host-relationships-for-embedding-discourse-cursor#03",
+      "text": "record_for_host compares lower(host) against the un-lowercased URI host, so mixed-case referer hosts fail to match allowed hosts and embedding is rejected.",
+      "severity": "high"
+     },
+     {
+      "issueId": "feature-can-edit-category-host-relationships-for-embedding-discourse-cursor#04",
+      "text": "The migration copies the legacy embeddable_hosts values into the new table without stripping scheme and path, so hosts stored as http://example.com no longer match the bare-host lookup and previously allowed embeds are rejected after upgrade.",
+      "severity": "high"
+     },
      {
       "issueId": "feature-can-edit-category-host-relationships-for-embedding-discourse-cursor#11",
       "text": "After saving a host, the component overwrites its category with findById(categoryId); when no category was chosen this is null even though the server saved the uncategorized category, so the row shows no category until reload.",
@@ -496,6 +797,21 @@
       "issueId": "feature-can-edit-category-host-relationships-for-embedding-discourse-cursor#prod-01",
       "text": "EmbeddableHost's host format validation only accepts TLDs of 2-5 letters, so admins cannot add embeddable hosts on longer TLDs like example.technology.",
       "severity": "high"
+     },
+     {
+      "issueId": "feature-can-edit-category-host-relationships-for-embedding-discourse-cursor#v4-N6",
+      "text": "The embeddable-host component's delete action has no .catch(popupAjaxError) on destroyRecord(), so a failed host deletion is silently swallowed and the row stays with no feedback to the admin.",
+      "severity": "medium"
+     },
+     {
+      "issueId": "feature-can-edit-category-host-relationships-for-embedding-discourse-cursor#v4-N9",
+      "text": "The 'raises an error with a missing host' spec sends no referer, so the request fails on the nil referer regardless of the empty embeddable_hosts table; the missing-host behaviour is not actually tested.",
+      "severity": "medium"
+     },
+     {
+      "issueId": "feature-can-edit-category-host-relationships-for-embedding-discourse-cursor#v4-N10",
+      "text": "EmbeddableHost has no (case-insensitive) uniqueness validation or unique index, so the same host can be saved twice with different categories and record_for_host silently picks whichever row comes first.",
+      "severity": "medium"
      }
     ]
    },
@@ -513,10 +829,10 @@
    "caseId": "optimize-header-layout-performance-with-flexbox-mixins-discourse-cursor",
    "status": "scored",
    "metrics": {
-    "recall": 0.2,
+    "recall": 0.16666666666666666,
     "precision": 1.0,
     "matched": 1,
-    "goldens": 5,
+    "goldens": 6,
     "findings": 1,
     "tpFindings": 1,
     "fpFindings": 0,
@@ -547,6 +863,11 @@
       "issueId": "optimize-header-layout-performance-with-flexbox-mixins-discourse-cursor#pf-sonnet-C1",
       "text": "On mobile the .small-action custom message keeps margin-left:-40px, tuned for the old 4em left padding; with the new flex layout and 1.5% padding it is pulled into the avatar column and overlaps the icon.",
       "severity": "medium"
+     },
+     {
+      "issueId": "optimize-header-layout-performance-with-flexbox-mixins-discourse-cursor#v4-N1",
+      "text": "The PR replaces the floats in the header with flexbox (.contents flex container, .panel margin-left:auto + order(3)) and drops the float:right fallback on .panel; in browsers without modern flexbox (IE9, which Discourse still targets, and legacy -webkit-box/-moz-box engines that ignore auto margins) the panel is no longer pushed right and stacks below or beside the logo, breaking the header layout.",
+      "severity": "medium"
      }
     ]
    },
@@ -564,10 +885,10 @@
    "caseId": "feature-automatically-downsize-large-images-discourse-cursor",
    "status": "scored",
    "metrics": {
-    "recall": 0.125,
+    "recall": 0.1111111111111111,
     "precision": 1.0,
     "matched": 1,
-    "goldens": 8,
+    "goldens": 9,
     "findings": 1,
     "tpFindings": 1,
     "fpFindings": 0,
@@ -613,6 +934,11 @@
       "issueId": "feature-automatically-downsize-large-images-discourse-cursor#musep-01",
       "text": "Oversized SVG uploads go through the new ImageMagick downsize loop because SVG counts as an image, so the vector file is rasterized or corrupted in place before Upload.create_for parses it as SVG.",
       "severity": "high"
+     },
+     {
+      "issueId": "feature-automatically-downsize-large-images-discourse-cursor#v4-N2",
+      "text": "The oversized-image downsize loop in UploadsController#create always uses allow_animated_thumbnails as the animation policy, so with allow_animated_avatars on and allow_animated_thumbnails off an oversized animated GIF avatar is reduced to its first frame before Upload.create_for applies the avatar setting, losing the animation.",
+      "severity": "medium"
      }
     ]
    },
@@ -630,10 +956,10 @@
    "caseId": "fix-proper-handling-of-group-memberships-discourse-cursor",
    "status": "scored",
    "metrics": {
-    "recall": 0.1,
+    "recall": 0.07692307692307693,
     "precision": 0.25,
     "matched": 1,
-    "goldens": 10,
+    "goldens": 13,
     "findings": 4,
     "tpFindings": 1,
     "fpFindings": 3,
@@ -689,6 +1015,21 @@
       "issueId": "fix-proper-handling-of-group-memberships-discourse-cursor#muse13-01",
       "text": "Group member pagination is off by one when user_count is a multiple of limit: Next moves to offset == user_count and shows an empty page.",
       "severity": "medium"
+     },
+     {
+      "issueId": "fix-proper-handling-of-group-memberships-discourse-cursor#gap-N1",
+      "text": "GroupsController#members now returns {members, meta} with pagination, but the public groups controller spec still expects a bare array and stays pending, so the new response contract is untested.",
+      "severity": "medium"
+     },
+     {
+      "issueId": "fix-proper-handling-of-group-memberships-discourse-cursor#v4-N2",
+      "text": "After removeMember succeeds, findMembers reloads with the old offset, clamped only by the stale user_count; removing the only member on the last page (e.g. 51 members, offset 50) requests offset equal to the new total and the admin sees an empty, out-of-range page.",
+      "severity": "medium"
+     },
+     {
+      "issueId": "fix-proper-handling-of-group-memberships-discourse-cursor#v4-N11",
+      "text": "Group#removeMember and #addMembers have no rejection handler and the admin controller discards their promises, so failed member additions/removals are silently swallowed with no error shown to the admin.",
+      "severity": "medium"
      }
     ]
    },
@@ -709,7 +1050,7 @@
     "recall": 0.0,
     "precision": 0.0,
     "matched": 0,
-    "goldens": 2,
+    "goldens": 3,
     "findings": 1,
     "tpFindings": 0,
     "fpFindings": 1,
@@ -724,6 +1065,11 @@
       "issueId": "feature-localization-fallbacks-server-side-discourse-cursor#06",
       "text": "The translation cache key does not include the site or its default locale, but fallback results now depend on SiteSetting.default_locale, so multisite processes or a changed default locale serve stale fallback translations.",
       "severity": "medium"
+     },
+     {
+      "issueId": "feature-localization-fallbacks-server-side-discourse-cursor#v4-N2",
+      "text": "FallbackLocaleList#[] reads SiteSetting.default_locale.to_sym on every I18n.t call; when site settings are unavailable (fresh DB/migrations, failed refresh! leaving an empty container) the read returns nil or raises, so I18n.t calls in boot/rake/seed paths crash instead of falling back to :en.",
+      "severity": "high"
      }
     ]
    },
@@ -741,14 +1087,19 @@
    "caseId": "anonymous-add-configurable-device-limit-grafana-codex",
    "status": "scored",
    "metrics": {
-    "recall": 0.5,
-    "precision": 0.5,
-    "matched": 1,
-    "goldens": 2,
+    "recall": 0.4,
+    "precision": 1.0,
+    "matched": 2,
+    "goldens": 5,
     "findings": 2,
-    "tpFindings": 1,
-    "fpFindings": 1,
+    "tpFindings": 2,
+    "fpFindings": 0,
     "matchedGoldens": [
+     {
+      "issueId": "anonymous-add-configurable-device-limit-grafana-codex#01",
+      "text": "The device limit check counts devices and then inserts in separate non-atomic steps, so concurrent requests from new devices can all pass the check and exceed the configured limit.",
+      "severity": "high"
+     },
      {
       "issueId": "anonymous-add-configurable-device-limit-grafana-codex#07",
       "text": "tagDeviceUI caches the device key before CreateOrUpdateDevice; when the store returns ErrDeviceLimitReached the entry stays, so the next request from the same device skips the limit check and authenticates for up to 29 minutes.",
@@ -759,6 +1110,16 @@
      {
       "issueId": "anonymous-add-configurable-device-limit-grafana-codex#11",
       "text": "The new auth.anonymous device_limit setting has no entry in conf/defaults.ini, so the GF_AUTH_ANONYMOUS_DEVICE_LIMIT environment override is ignored and the limit stays 0.",
+      "severity": "high"
+     },
+     {
+      "issueId": "anonymous-add-configurable-device-limit-grafana-codex#prod-02",
+      "text": "updateDevice prepends the query to the captured args inside the retried DB callback, so a SQLite lock retry runs Exec with the query duplicated in the arguments and the update fails.",
+      "severity": "medium"
+     },
+     {
+      "issueId": "anonymous-add-configurable-device-limit-grafana-codex#v4-N12",
+      "text": "Claims a client disconnect cancels the context, TagDevice fails with context.Canceled, and Authenticate still succeeds without counting the device, bypassing the limit.",
       "severity": "high"
      }
     ]
@@ -825,10 +1186,10 @@
    "caseId": "dual-storage-architecture-grafana-codex",
    "status": "scored",
    "metrics": {
-    "recall": 0.3333333333333333,
+    "recall": 0.2727272727272727,
     "precision": 1.0,
     "matched": 3,
-    "goldens": 9,
+    "goldens": 11,
     "findings": 3,
     "tpFindings": 3,
     "fpFindings": 0,
@@ -878,6 +1239,16 @@
      {
       "issueId": "dual-storage-architecture-grafana-codex#snapi-01",
       "text": "Mode 3 legacy-storage write errors (create/update/delete/delete-collection) are no longer logged after moving to async goroutines; only a duration metric with an error flag is recorded.",
+      "severity": "medium"
+     },
+     {
+      "issueId": "dual-storage-architecture-grafana-codex#v4-N5",
+      "text": "TestMode3_Get and TestMode3_List share one mock.Mock between the legacy and storage mocks with identical method names, so they would still pass if Mode 3 read from LegacyStorage instead of Storage.",
+      "severity": "medium"
+     },
+     {
+      "issueId": "dual-storage-architecture-grafana-codex#v4-N6",
+      "text": "The new Mode 3 playlist integration subtests set DualWriterDesiredModes to Mode3, but SetDualWritingMode defaults a fresh key to Mode1 and only handles Mode1<->Mode2 transitions, so the subtests silently run in Mode1 and Mode3 cannot be enabled through configuration.",
       "severity": "medium"
      }
     ]
@@ -940,7 +1311,7 @@
     "recall": 0.0,
     "precision": null,
     "matched": 0,
-    "goldens": 4,
+    "goldens": 6,
     "findings": 0,
     "tpFindings": 0,
     "fpFindings": 0,
@@ -960,6 +1331,16 @@
       "issueId": "notification-rule-processing-engine-grafana-codex#03",
       "text": "When the Grafana prom-rule branch is skipped (datasource rules), useAllGrafanaPromRuleAbilities(undefined) still reports Duplicate as supported and allowed by Grafana create permission, and AlertRuleMenu ORs it with the ruler ability, so Duplicate appears on cloud rules even when the ruler check denies it.",
       "severity": "medium"
+     },
+     {
+      "issueId": "notification-rule-processing-engine-grafana-codex#04",
+      "text": "The refactor of useAllAlertRuleAbilities into useAllRulerRuleAbilities drops the isFederatedRuleGroup check (isFederated is hardcoded false), so federated Mimir rules are reported as editable and deletable.",
+      "severity": "medium"
+     },
+     {
+      "issueId": "notification-rule-processing-engine-grafana-codex#05",
+      "text": "The Grafana prom-rule abilities gate Pause, Restore, Export and DeletePermanently on alertingRule(rule) while the comment claims it checks Grafana-managed rules, so Grafana recording rules lose these actions in the list view.",
+      "severity": "high"
      },
      {
       "issueId": "notification-rule-processing-engine-grafana-codex#11",
@@ -982,15 +1363,42 @@
    "caseId": "implement-access-token-context-encoding-framework-keycloak",
    "status": "scored",
    "metrics": {
-    "recall": null,
-    "precision": 0.0,
-    "matched": 0,
-    "goldens": 0,
+    "recall": 0.4,
+    "precision": 0.6666666666666666,
+    "matched": 2,
+    "goldens": 5,
     "findings": 3,
-    "tpFindings": 0,
-    "fpFindings": 3,
-    "matchedGoldens": [],
-    "missedGoldens": []
+    "tpFindings": 2,
+    "fpFindings": 1,
+    "matchedGoldens": [
+     {
+      "issueId": "implement-access-token-context-encoding-framework-keycloak#01",
+      "text": "The AccessTokenContext constructor checks grantType twice instead of rawTokenId, so a null rawTokenId passes validation and is encoded as ':null'.",
+      "severity": "medium"
+     },
+     {
+      "issueId": "implement-access-token-context-encoding-framework-keycloak#02",
+      "text": "isAccessTokenId reads the grant shortcut at the wrong offset (3,5 instead of 4,6) and inverts the comparison, so the event assertions never verify the token's grant type.",
+      "severity": "medium"
+     }
+    ],
+    "missedGoldens": [
+     {
+      "issueId": "implement-access-token-context-encoding-framework-keycloak#04",
+      "text": "testIncorrectGrantType catches any RuntimeException, so it passes on a NullPointerException from the unset sessionFactory rather than verifying the unknown-grant IllegalArgumentException.",
+      "severity": "medium"
+     },
+     {
+      "issueId": "implement-access-token-context-encoding-framework-keycloak#05",
+      "text": "Client-credentials (and UMA permission) token issuance never sets the GRANT_TYPE attribute, so their access token ids are encoded with the unknown grant 'na' instead of their shortcut.",
+      "severity": "medium"
+     },
+     {
+      "issueId": "implement-access-token-context-encoding-framework-keycloak#gap-N1",
+      "text": "The legacy token-exchange path in AbstractTokenExchangeProvider never sets Constants.GRANT_TYPE on the client session context, so tokens it issues are encoded with grant shortcut 'na' instead of the token-exchange shortcut.",
+      "severity": "medium"
+     }
+    ]
    },
    "usage": {
     "inputTokens": 1506944,
@@ -1006,15 +1414,26 @@
    "caseId": "fix-concurrent-group-access-to-prevent-nullpointerexception-keycloak",
    "status": "scored",
    "metrics": {
-    "recall": null,
+    "recall": 0.0,
     "precision": null,
     "matched": 0,
-    "goldens": 0,
+    "goldens": 2,
     "findings": 0,
     "tpFindings": 0,
     "fpFindings": 0,
     "matchedGoldens": [],
-    "missedGoldens": []
+    "missedGoldens": [
+     {
+      "issueId": "fix-concurrent-group-access-to-prevent-nullpointerexception-keycloak#02",
+      "text": "The concurrency regression test never waits for the reader thread before asserting no exceptions, so it can pass even when the concurrent-deletion NPE still occurs.",
+      "severity": "medium"
+     },
+     {
+      "issueId": "fix-concurrent-group-access-to-prevent-nullpointerexception-keycloak#gapb-N1",
+      "text": "The null guard for a concurrently deleted cached group is added only to getSubGroupsCount; the getSubGroupsStream overloads still dereference modelSupplier.get(), so e.g. GroupResource.getSubGroups still throws the NPE the PR set out to fix.",
+      "severity": "medium"
+     }
+    ]
    },
    "usage": {
     "inputTokens": 756089,
@@ -1030,23 +1449,49 @@
    "caseId": "add-html-sanitizer-for-translated-message-resources-keycloak",
    "status": "scored",
    "metrics": {
-    "recall": 0.0,
-    "precision": 0.0,
-    "matched": 0,
-    "goldens": 2,
+    "recall": 0.14285714285714285,
+    "precision": 0.25,
+    "matched": 1,
+    "goldens": 7,
     "findings": 4,
-    "tpFindings": 0,
-    "fpFindings": 4,
-    "matchedGoldens": [],
+    "tpFindings": 1,
+    "fpFindings": 3,
+    "matchedGoldens": [
+     {
+      "issueId": "add-html-sanitizer-for-translated-message-resources-keycloak#pf-kimi-C1",
+      "text": "The anchor regex </?a[^>]*> in the theme verifier treats any tag starting with 'a' (<abbr>, <area>, ...) as an anchor tag, which can produce misleading anchor errors or strip such tags before HTML sanitizing.",
+      "severity": "medium"
+     }
+    ],
     "missedGoldens": [
+     {
+      "issueId": "add-html-sanitizer-for-translated-message-resources-keycloak#01",
+      "text": "The Lithuanian TOTP setup step was replaced with Italian text in both the account and login bundles.",
+      "severity": "medium"
+     },
      {
       "issueId": "add-html-sanitizer-for-translated-message-resources-keycloak#06",
       "text": "The diff-trimming code computes common prefix and suffix independently, so they can overlap and substring throws StringIndexOutOfBoundsException, crashing the verifier instead of reporting the illegal HTML.",
       "severity": "medium"
      },
      {
+      "issueId": "add-html-sanitizer-for-translated-message-resources-keycloak#07",
+      "text": "normalizeValue blanks the entire choice expression for some keys before HTML validation, so markup placed inside a choice branch of those keys bypasses the new verifier.",
+      "severity": "high"
+     },
+     {
       "issueId": "add-html-sanitizer-for-translated-message-resources-keycloak#10",
       "text": "The account and admin UI bundles now use Java MessageFormat placeholders and choice syntax for error-invalid-multivalued-size, but i18next expects {{n}}, so the UI shows literal {0}/{1}/{2} and the raw choice text.",
+      "severity": "medium"
+     },
+     {
+      "issueId": "add-html-sanitizer-for-translated-message-resources-keycloak#v4-N5",
+      "text": "The illegalHtmlTag fixture uses a malformed '</div' closing tag, so the sanitizer flags it for malformation and verifyIllegalHtmlTagDetected would still pass if <div> were permitted by POLICY_SOME_HTML; the test does not isolate the forbidden-tag check.",
+      "severity": "medium"
+     },
+     {
+      "issueId": "add-html-sanitizer-for-translated-message-resources-keycloak#v4-N6",
+      "text": "santizeAnchors removes matching opening anchor tags without checking that the translation keeps the matching closing </a> (or the same number of anchors), so a translation with an unclosed <a ...> passes verification and renders a link that swallows the following content.",
       "severity": "medium"
      }
     ]
@@ -1065,10 +1510,10 @@
    "caseId": "add-client-resource-type-and-scopes-to-authorization-schema-keycloak",
    "status": "scored",
    "metrics": {
-    "recall": 0.125,
+    "recall": 0.06666666666666667,
     "precision": 0.5,
     "matched": 1,
-    "goldens": 8,
+    "goldens": 15,
     "findings": 2,
     "tpFindings": 1,
     "fpFindings": 1,
@@ -1114,6 +1559,41 @@
       "issueId": "add-client-resource-type-and-scopes-to-authorization-schema-keycloak#musep-01",
       "text": "In ClientPermissionsV2.hasPermission, an admin granted a permission on all clients is denied on any client that also has its own per-client permission resource, because only the per-client resource is evaluated.",
       "severity": "high"
+     },
+     {
+      "issueId": "add-client-resource-type-and-scopes-to-authorization-schema-keycloak#gap-N1",
+      "text": "AdminPermissionsSchema.getResourceName handles only USERS, so for the new CLIENTS resource type the admin API returns a null/UUID display name instead of 'All clients' or the clientId.",
+      "severity": "medium"
+     },
+     {
+      "issueId": "add-client-resource-type-and-scopes-to-authorization-schema-keycloak#v4-N3",
+      "text": "ClientPermissionsV2.canView(ClientModel) chains canView(), canManage(client), canConfigure(client) and the VIEW check, so one client can cost up to four full policy evaluations of the same resource. ClientsResource.getClients repeats this for every client in the listing.",
+      "severity": "medium"
+     },
+     {
+      "issueId": "add-client-resource-type-and-scopes-to-authorization-schema-keycloak#v4-N7",
+      "text": "testMapRolesAndCompositesOnlyOneClient grants role-mapping scopes on myclient and only exercises myclient, without checking that a second client stays forbidden. A regression that applies a per-client grant to all clients would still pass.",
+      "severity": "medium"
+     },
+     {
+      "issueId": "add-client-resource-type-and-scopes-to-authorization-schema-keycloak#v4-N8",
+      "text": "testConfigureOnlyOneClient grants CONFIGURE only on myclient, and every post-grant operation targets myclient. The test would still pass if canConfigure ignored the client argument and applied the grant to every client.",
+      "severity": "medium"
+     },
+     {
+      "issueId": "add-client-resource-type-and-scopes-to-authorization-schema-keycloak#v4-N9",
+      "text": "After granting all-clients MANAGE, testManageAllClients asserts only that the client listing is not empty. It would pass if the endpoint omitted some authorized clients.",
+      "severity": "medium"
+     },
+     {
+      "issueId": "add-client-resource-type-and-scopes-to-authorization-schema-keycloak#v4-N10",
+      "text": "After granting all-clients VIEW, testViewAllClients asserts only not(empty()) on the client listing. It would pass if only myclient were exposed instead of all clients.",
+      "severity": "medium"
+     },
+     {
+      "issueId": "add-client-resource-type-and-scopes-to-authorization-schema-keycloak#v4-N11",
+      "text": "Claims that the CLIENTS type and new scopes are added only to the static schema and that init() skips realms that already have the admin-permissions client. Realms with V2 enabled earlier would then miss the Clients resource and the configure/map-roles scopes, which breaks creating and evaluating client permissions.",
+      "severity": "high"
      }
     ]
    },
@@ -1131,15 +1611,27 @@
    "caseId": "fixing-re-authentication-with-passkeys-keycloak",
    "status": "scored",
    "metrics": {
-    "recall": null,
-    "precision": 0.0,
-    "matched": 0,
-    "goldens": 0,
+    "recall": 0.5,
+    "precision": 1.0,
+    "matched": 1,
+    "goldens": 2,
     "findings": 1,
-    "tpFindings": 0,
-    "fpFindings": 1,
-    "matchedGoldens": [],
-    "missedGoldens": []
+    "tpFindings": 1,
+    "fpFindings": 0,
+    "matchedGoldens": [
+     {
+      "issueId": "fixing-re-authentication-with-passkeys-keycloak#gapb-N1",
+      "text": "login-password.ftl now renders the passkeys macro, making reachable an error path where fillContextForm sets enableWebAuthnConditionalUI but returns before setting isUserIdentified/userVerification, so passkeys.ftl fails to render and a FreeMarker error replaces the login page.",
+      "severity": "medium"
+     }
+    ],
+    "missedGoldens": [
+     {
+      "issueId": "fixing-re-authentication-with-passkeys-keycloak#03",
+      "text": "PasswordForm now accepts passkey-only users, but only the keycloak.v2 login-password.ftl renders the passkeys conditional UI; the base template (used by the legacy keycloak theme) does not, so a passkey-only user is shown a password-only form they cannot complete.",
+      "severity": "high"
+     }
+    ]
    },
    "usage": {
     "inputTokens": 1849374,
@@ -1158,7 +1650,7 @@
     "recall": 0.0,
     "precision": 0.0,
     "matched": 0,
-    "goldens": 2,
+    "goldens": 7,
     "findings": 1,
     "tpFindings": 0,
     "fpFindings": 1,
@@ -1170,9 +1662,34 @@
       "severity": "low"
      },
      {
+      "issueId": "add-caching-support-for-identityproviderstorageprovider-getforlogin-operations-keycloak#05",
+      "text": "On a partial cache miss getForLogin merges the previously read login query into a newly revisioned entry, so a concurrent invalidation can be lost and stale IDP IDs for other organizations persist.",
+      "severity": "medium"
+     },
+     {
+      "issueId": "add-caching-support-for-identityproviderstorageprovider-getforlogin-operations-keycloak#08",
+      "text": "Login-cache invalidation on update compares the organization-aware enabled state, so changing a broker to private while its organization is disabled skips invalidation and leaves the now-private IDP in the cached login list.",
+      "severity": "medium"
+     },
+     {
       "issueId": "add-caching-support-for-identityproviderstorageprovider-getforlogin-operations-keycloak#opa-01",
       "text": "Adding the organization/BROKER_PUBLIC check to the shared LoginFilter.getLoginPredicate also changes IdentityProviderBean.federatedProviderPredicate, so with organizations disabled a user's linked IdP that has an organizationId but is not public is no longer shown on the login page.",
       "severity": "high"
+     },
+     {
+      "issueId": "add-caching-support-for-identityproviderstorageprovider-getforlogin-operations-keycloak#gapb-N3",
+      "text": "registerIDPLoginInvalidationOnUpdate returns early when the IDP stays a login IDP with the same organizationId without comparing BROKER_PUBLIC, so toggling kc.org.broker.public on a realm-level IDP leaves the login caches stale.",
+      "severity": "medium"
+     },
+     {
+      "issueId": "add-caching-support-for-identityproviderstorageprovider-getforlogin-operations-keycloak#gapb-N7",
+      "text": "The cache-hit path of getForLogin collects IDPs into a HashSet and streams it, so results come in hash order instead of the delegate's order returned on a miss, making ordering differ by cache state.",
+      "severity": "medium"
+     },
+     {
+      "issueId": "add-caching-support-for-identityproviderstorageprovider-getforlogin-operations-keycloak#v4-N15",
+      "text": "getLoginPredicate treats BROKER_PUBLIC case-insensitively, but the JPA delegate matches the exact value \"true\". An update that only changes the case (e.g. true -> TRUE) skips login-cache invalidation, so the cached login IDP list no longer matches the delegate.",
+      "severity": "medium"
      }
     ]
    },
@@ -1190,10 +1707,10 @@
    "caseId": "replays-self-serve-bulk-delete-system-sentry",
    "status": "scored",
    "metrics": {
-    "recall": 0.2,
+    "recall": 0.14285714285714285,
     "precision": 1.0,
     "matched": 2,
-    "goldens": 10,
+    "goldens": 14,
     "findings": 2,
     "tpFindings": 2,
     "fpFindings": 0,
@@ -1249,6 +1766,26 @@
       "issueId": "replays-self-serve-bulk-delete-system-sentry#opa-03",
       "text": "The bulk delete test sets max_segment_id to None to cover the new guard in _make_recording_filenames, but it mocks delete_matched_rows, so the guard is never executed and removing it would not fail the test.",
       "severity": "medium"
+     },
+     {
+      "issueId": "replays-self-serve-bulk-delete-system-sentry#gap-N1",
+      "text": "delete_replays_script_async in replays/tasks.py still does range(0, max_segment_id) without a None check, so replays with no ingested segments raise TypeError, the case the PR fixed only in _make_recording_filenames.",
+      "severity": "medium"
+     },
+     {
+      "issueId": "replays-self-serve-bulk-delete-system-sentry#v4-N5",
+      "text": "The breadcrumb-summary endpoint forwards the client's ?field= params into process_raw_response, which only needs error_ids: an unknown field raises KeyError (HTTP 500), and a field list without error_ids silently drops all error context from the summary.",
+      "severity": "medium"
+     },
+     {
+      "issueId": "replays-self-serve-bulk-delete-system-sentry#v4-N6",
+      "text": "The rewritten browser-reporting collector tests no longer post with content_type='application/reports+json', so the endpoint's BrowserReportsJSONParser and the reporting media type it exists for are untested; a broken parser would go unnoticed.",
+      "severity": "medium"
+     },
+     {
+      "issueId": "replays-self-serve-bulk-delete-system-sentry#v4-N10",
+      "text": "analyze_recording_segments gets every error in the replay on every paginated page, and gen_request_data emits all of them each time (earlier ones before the first event, the rest at the end), so every page repeats the replay's errors and attaches them to breadcrumbs from other time ranges.",
+      "severity": "medium"
      }
     ]
    },
@@ -1266,14 +1803,20 @@
    "caseId": "span-buffer-multiprocess-enhancement-with-health-monitoring-sentry",
    "status": "scored",
    "metrics": {
-    "recall": 0.0,
-    "precision": 0.0,
-    "matched": 0,
-    "goldens": 2,
+    "recall": 0.25,
+    "precision": 0.5,
+    "matched": 1,
+    "goldens": 4,
     "findings": 2,
-    "tpFindings": 0,
-    "fpFindings": 2,
-    "matchedGoldens": [],
+    "tpFindings": 1,
+    "fpFindings": 1,
+    "matchedGoldens": [
+     {
+      "issueId": "span-buffer-multiprocess-enhancement-with-health-monitoring-sentry#08",
+      "text": "submit() queries cluster-wide Redis memory once per flusher buffer, repeating identical INFO calls per process on every submit.",
+      "severity": "medium"
+     }
+    ],
     "missedGoldens": [
      {
       "issueId": "span-buffer-multiprocess-enhancement-with-health-monitoring-sentry#03",
@@ -1283,6 +1826,11 @@
      {
       "issueId": "span-buffer-multiprocess-enhancement-with-health-monitoring-sentry#04",
       "text": "join() breaks out of the per-process loop when the shared deadline expires, skipping termination of the remaining flusher processes and leaving them running after shutdown.",
+      "severity": "medium"
+     },
+     {
+      "issueId": "span-buffer-multiprocess-enhancement-with-health-monitoring-sentry#v4-N10",
+      "text": "_ensure_processes_alive only kills the old flusher when isinstance(process, multiprocessing.Process), but it always starts a replacement. A hung thread-based flusher, and even a spawn-context process (SpawnProcess is not a multiprocessing.Process subclass), keeps running beside the new one, so both flush and produce the same shards' segments and duplicate output.",
       "severity": "medium"
      }
     ]
@@ -1301,15 +1849,21 @@
    "caseId": "feat-ecosystem-implement-cross-system-issue-synchronization-sentry",
    "status": "scored",
    "metrics": {
-    "recall": null,
+    "recall": 0.0,
     "precision": 0.0,
     "matched": 0,
-    "goldens": 0,
+    "goldens": 1,
     "findings": 1,
     "tpFindings": 0,
     "fpFindings": 1,
     "matchedGoldens": [],
-    "missedGoldens": []
+    "missedGoldens": [
+     {
+      "issueId": "feat-ecosystem-implement-cross-system-issue-synchronization-sentry#v4-N7",
+      "text": "should_sync suppresses outbound assignee sync for every external issue that belongs to the originating integration, not just the issue the change came from. If a group links Jira issues A and B in the same integration, an inbound assignment from A never reaches B, so B's assignee goes stale.",
+      "severity": "medium"
+     }
+    ]
    },
    "usage": {
     "inputTokens": 548665,
@@ -1325,19 +1879,50 @@
    "caseId": "github-oauth-security-enhancement-sentry",
    "status": "scored",
    "metrics": {
-    "recall": 0.0,
-    "precision": 0.0,
-    "matched": 0,
-    "goldens": 1,
+    "recall": 0.14285714285714285,
+    "precision": 1.0,
+    "matched": 1,
+    "goldens": 7,
     "findings": 1,
-    "tpFindings": 0,
-    "fpFindings": 1,
-    "matchedGoldens": [],
+    "tpFindings": 1,
+    "fpFindings": 0,
+    "matchedGoldens": [
+     {
+      "issueId": "github-oauth-security-enhancement-sentry#05",
+      "text": "The new OAuth step's token exchange and user lookup are not wrapped in error handling, so GitHub/network failures surface as 500s instead of the installation-failed page.",
+      "severity": "medium"
+     }
+    ],
     "missedGoldens": [
+     {
+      "issueId": "github-oauth-security-enhancement-sentry#03",
+      "text": "The GitHub OAuth state is pipeline.signature, a static md5 of the pipeline view names, instead of a per-attempt random nonce, so it gives no CSRF protection.",
+      "severity": "high"
+     },
+     {
+      "issueId": "github-oauth-security-enhancement-sentry#06",
+      "text": "When no Integration exists yet for the installation_id the pipeline advances without comparing the OAuth user to the installer, bypassing the new ownership check.",
+      "severity": "high"
+     },
+     {
+      "issueId": "github-oauth-security-enhancement-sentry#09",
+      "text": "The installer check indexes integration.metadata['sender']['login'] without checking that sender exists, raising KeyError for integrations created without sender metadata.",
+      "severity": "high"
+     },
      {
       "issueId": "github-oauth-security-enhancement-sentry#10",
       "text": "test_installation_not_found uses a wrong OAuth state, so it fails at the state check and never reaches the installation-not-found path it is meant to test.",
       "severity": "medium"
+     },
+     {
+      "issueId": "github-oauth-security-enhancement-sentry#v4-N3",
+      "text": "GitHubInstallation re-fetches the existing Integration filtered by status=ACTIVE and errors if not found; an Integration with this external_id that is not ACTIVE and has no OrganizationIntegration now gets the generic 'Invalid installation request' page instead of advancing so ensure_integration can reactivate it, blocking re-installs.",
+      "severity": "medium"
+     },
+     {
+      "issueId": "github-oauth-security-enhancement-sentry#v4-N7",
+      "text": "The new installer-ownership check stores and compares GitHub's mutable login (OAuth /user login vs metadata sender.login) instead of the immutable numeric id; after the installer renames, another account that claims the old login passes the check and can link the installation.",
+      "severity": "high"
      }
     ]
    },
