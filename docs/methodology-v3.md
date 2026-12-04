@@ -12,17 +12,17 @@ What the site measures since 2026-11-07, and what changed from v1 (the runs of A
 
 | | v1 | v3 |
 |---|---|---|
-| Ground truth | Martian goldens: 95 human-reported bugs | Gold v3: the real problems in each PR re-labelled by Kodus (Opus plus a second reviewer, debated where they disagreed): 121 valid true positives |
-| Judge | Claude Haiku 4.5 | Claude Haiku 5.5, validated against Claude Opus 5.5 (agreed on 249 of 252 comments) |
+| Ground truth | Martian goldens: 95 human-reported bugs | Gold v7: the real problems in each PR labelled by Kodus (Opus plus a second reviewer, debated where they disagreed), including real bugs first raised by the benchmarked models. A bug counts when the upstream project fixed it, when its code was later removed, or when running the code reproduced it: 236 valid true positives |
+| Judge | Claude Haiku 4.5 | Claude Opus 5.5 |
 | Match rule | finding describes the same issue as a golden | same problem at the same place; each valid TP counts once, a second comment on it is a false positive |
 | Review modes | one | two per model: **balanced** (one generalist agent) and **heavy** (generalist + 9 specialist lens agents in parallel, then the same verify/dedup steps) |
 | Ranking | F1 | **F2** = 5·P·R / (4·P + R), recall weighted twice precision; ranked within each mode |
 | Cost | tokens × list price, no cache discount; subscription runs had no cost | tokens × list price **with prompt cache** |
-| Models | 15 (Aug–Sep 2026 roster) | 13: DeepSeek V4 Pro, DeepSeek V4.1 Flash, Kimi K3.1 Pro, GLM-5.3, GLM-5.3 Flash, MiniMax M3, Gemini 3.8 Flash, Muse Spark 1.2, GPT-6.1 Sol, GPT-6 Luna, Claude Sonnet 5.5, Claude Opus 5.5, Qwen3.8 27B (AkashML) |
+| Models | 15 (Aug–Sep 2026 roster) | 14: Amazon Ergo 1.0 (Bedrock), DeepSeek V4 Pro, DeepSeek V4.1 Flash, Kimi K3.1 Pro, GLM-5.3, GLM-5.3 Flash, MiniMax M3, Gemini 3.8 Flash, Muse Spark 1.2, GPT-6.1 Sol, GPT-6 Luna, Claude Sonnet 5.5, Claude Opus 5.5, Qwen3.8 27B (AkashML) |
 
 ## Metrics
 
-- **Recall** = valid TPs found / 121.
+- **Recall** = valid TPs found / 236.
 - **Precision** = published comments matching a valid TP / all published comments.
 - **F1** = harmonic mean of P and R.
 - **F2** = F-score with beta = 2 (popularized for code review by Martian's benchmark). A missed bug costs more than a comment you dismiss.
@@ -38,7 +38,7 @@ cost = (input − cacheRead − cacheWrite) · inputPrice
      + output · outputPrice
 ```
 
-Prices in `pricing.json`, read from each vendor's official page on 2026-11-07, Opus 5.5 and Qwen3.8 27B on 2026-11-09 (URL per model). Caveats shown on the site where cost appears:
+Prices in `pricing.json`, read from each vendor's official page on 2026-11-07, Opus 5.5 and Qwen3.8 27B on 2026-11-09, Amazon Ergo 1.0 on 2026-12-03 (URL per model). Caveats shown on the site where cost appears:
 
 - Gemini 3.8 Flash is at its promotional price, valid until 2026-12-31.
 

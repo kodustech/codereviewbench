@@ -47,7 +47,7 @@ export default function Home() {
   const steps = [
     {
       title: 'Real PRs, re-labelled bugs',
-      body: `${meta.totalCases} merged pull requests from ${meta.repos.length} production OSS repos. Kodus re-labelled the real problems in each PR (Opus plus a second reviewer, debated where they disagreed) into a gold set of ${meta.totalGoldens} valid true positives.`,
+      body: `${meta.totalCases} merged pull requests from ${meta.repos.length} production OSS repos. Kodus labelled the real problems in each PR (Opus plus a second reviewer, debated where they disagreed), including real bugs first raised by the benchmarked models. A bug counts when the upstream project fixed it, when its code was later removed, or when running the code reproduced it: ${meta.totalGoldens} valid true positives.`,
     },
     {
       title: 'Two review modes',
@@ -55,7 +55,7 @@ export default function Home() {
     },
     {
       title: 'One judge, every comment',
-      body: `${judge} decides whether each published comment is the same problem, at the same place, as a gold bug. Each gold bug counts once; anything else is a false positive. Checked against Opus 5.5, the two agreed on 249 of 252 comments.`,
+      body: `${judge} decides whether each published comment is the same problem, at the same place, as a gold bug. Each gold bug counts once; anything else is a false positive.`,
     },
     {
       title: 'Publish the artifacts',
