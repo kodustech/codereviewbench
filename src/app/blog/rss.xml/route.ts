@@ -3,6 +3,9 @@ import { SITE_URL, SITE_NAME } from '@/lib/site';
 
 const esc = (s: string) => s.replace(/[<>&'"]/g, (c) => `&#${c.charCodeAt(0)};`);
 
+// Gerado no build como arquivo (output: export).
+export const dynamic = 'force-static';
+
 export function GET() {
     const posts = publishedPosts();
     const items = posts

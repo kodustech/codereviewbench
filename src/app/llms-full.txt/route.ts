@@ -126,6 +126,9 @@ Averages: F2 ${avg.f2?.toFixed(1) ?? '—'}, recall ${avg.recall != null ? forma
 `;
 }
 
+// Gerado no build como arquivo (output: export).
+export const dynamic = 'force-static';
+
 export function GET() {
     const notes = [...new Set(lb.entries.map((e) => e.costNote).filter(Boolean))].map((n) => `- ${n}`).join('\n');
     const leaderboardSection = `<!-- source: ${SITE_URL}/leaderboard -->

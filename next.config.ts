@@ -2,7 +2,11 @@ import type { NextConfig } from "next";
 import createMDX from "@next/mdx";
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  // Export estatico: o build gera out/ so com HTML/JSON, servido pela
+  // Cloudflare Pages sem funcao nenhuma. Redirects que o servidor fazia moram
+  // em public/_redirects (gerado por scripts/generate-redirects.js no prebuild).
+  output: "export",
+  images: { unoptimized: true },
   reactCompiler: true,
   // `md`/`mdx` entram como extensoes de pagina pra que os posts em
   // src/content/blog possam ser importados como componente pelo /blog/[slug].

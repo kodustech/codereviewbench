@@ -4,9 +4,9 @@ export function generateStaticParams() {
     return pairStaticParams('balanced');
 }
 
-// Must be true: with false, Next 404s the flipped order (`b-vs-a`) before the
-// page runs, and the 308 to the canonical order never fires.
-export const dynamicParams = true;
+// Export estatico: so a ordem canonica vira pagina. A ordem invertida
+// (`b-vs-a`) vai pra canonica por um 301 em public/_redirects.
+export const dynamicParams = false;
 
 export async function generateMetadata({ params }: { params: Promise<{ pair: string }> }) {
     const { pair } = await params;

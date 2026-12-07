@@ -57,6 +57,9 @@ Host: ${SITE_URL}
 Sitemap: ${SITE_URL}/sitemap.xml
 `;
 
+// Gerado no build como arquivo (output: export).
+export const dynamic = 'force-static';
+
 export function GET() {
     return new Response(BODY, {
         headers: {

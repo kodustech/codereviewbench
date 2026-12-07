@@ -18,6 +18,9 @@ const meta = metaData as unknown as Meta;
  * Recorte proposital: as metricas de topo por modelo, sem os 30 casos e sem os
  * textos de finding. Quem quer o dado completo vai nos scorecards do repo.
  */
+// Gerado no build como arquivo (output: export).
+export const dynamic = 'force-static';
+
 export function GET() {
     const body = {
         $schema: 'https://schema.org/Dataset',

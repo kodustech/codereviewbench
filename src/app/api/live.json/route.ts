@@ -6,6 +6,9 @@ import { SITE_URL } from '@/lib/site';
  * scripts/fetch-live.js grava, mais as definicoes. So taxa e razao por modelo,
  * sem contagem de PR, sugestao ou organizacao.
  */
+// Gerado no build como arquivo (output: export).
+export const dynamic = 'force-static';
+
 export function GET() {
     const body = {
         name: 'CodeReviewBench live leaderboard',
