@@ -1,8 +1,9 @@
 import type { ReviewMode } from '@/lib/types';
 import { buildPerCase, pairHref, pairSlug } from '@/lib/compare';
-import { entriesOf, entryFor, isMode } from '@/lib/entries';
+import { entriesOf, entryFor } from '@/lib/entries';
 import { modelSlug } from '@/lib/constants';
 import CompareClient from './CompareClient';
+import CompareQueryRedirect, { type CompareTargets } from './CompareQueryRedirect';
 
 export const metadata = {
   title: 'Compare AI Code Review Models',
@@ -11,14 +12,15 @@ export const metadata = {
   alternates: { canonical: '/compare' },
 };
 
-export default async function ComparePage({
-  searchParams,
-}: {
-  searchParams: Promise<{ a?: string; b?: string; mode?: string }>;
-}) {
-  const { a, b, mode: modeParam } = await searchParams;
-  const mode: ReviewMode = isMode(modeParam) ? modeParam : 'balanced';
+// Static page (output: export): renders the default balanced pair. Links with
+// ?a=&b=&mode= are sent to the canonical pair page by CompareQueryRedirect.
+export default function ComparePage() {
+  const mode: ReviewMode = 'balanced';
   const ranked = entriesOf(mode);
+  const targets: CompareTargets = {
+    balanced: entriesOf('balanced').map((e) => ({ id: e.modelId, slug: modelSlug(e.modelId) })),
+    heavy: entriesOf('heavy').map((e) => ({ id: e.modelId, slug: modelSlug(e.modelId) })),
+  };
   if (ranked.length < 2) {
     return (
       <div className="max-w-[1200px] mx-auto w-full px-6 sm:px-12 py-12">
@@ -27,15 +29,17 @@ export default async function ComparePage({
       </div>
     );
   }
-  const entryA = ranked.find((e) => e.modelId === a) || ranked[0];
-  const entryB = ranked.find((e) => e.modelId === b && e.modelId !== entryA.modelId) || ranked.find((e) => e.modelId !== entryA.modelId)!;
-  const other: ReviewMode = mode === 'heavy' ? 'balanced' : 'heavy';
+  const entryA = ranked[0];
+  const entryB = ranked[1];
+  const other: ReviewMode = 'heavy';
   const otherModeHref =
     entryFor(entryA.modelId, other) && entryFor(entryB.modelId, other)
       ? pairHref(other, pairSlug(modelSlug(entryA.modelId), modelSlug(entryB.modelId)))
       : `/compare?mode=${other}`;
 
   return (
+    <>
+    <CompareQueryRedirect targets={targets} />
     <CompareClient
       mode={mode}
       otherModeHref={otherModeHref}
@@ -44,5 +48,6 @@ export default async function ComparePage({
       entryB={entryB}
       perCase={buildPerCase(entryA, entryB)}
     />
+    </>
   );
 }

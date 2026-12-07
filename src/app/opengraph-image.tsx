@@ -3,6 +3,9 @@ import meta from '@/lib/data/meta.json';
 import { entriesOf } from '@/lib/entries';
 import { displayNameOf } from '@/lib/constants';
 
+// Gerado no build como arquivo (output: export).
+export const dynamic = 'force-static';
+
 export const size = { width: 1200, height: 630 };
 export const contentType = 'image/png';
 export const alt = 'CodeReviewBench: AI Code Review Benchmark';

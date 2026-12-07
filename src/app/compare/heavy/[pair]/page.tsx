@@ -4,7 +4,7 @@ export function generateStaticParams() {
     return pairStaticParams('heavy');
 }
 
-export const dynamicParams = true;
+export const dynamicParams = false;
 
 export async function generateMetadata({ params }: { params: Promise<{ pair: string }> }) {
     const { pair } = await params;

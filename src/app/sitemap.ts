@@ -21,6 +21,9 @@ function runAtOf(entry: { runAt: string | null }): Date {
   return entry.runAt ? new Date(entry.runAt) : leaderboardLastModified;
 }
 
+// Gerado no build como arquivo (output: export).
+export const dynamic = 'force-static';
+
 export default function sitemap(): MetadataRoute.Sitemap {
   // /traces nao entra: e um redirect 307 pro /leaderboard, listar seria
   // mandar o crawler pra um destino que ja esta no sitemap.

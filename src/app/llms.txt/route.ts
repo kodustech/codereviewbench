@@ -12,6 +12,9 @@ const meta = metaData as unknown as Meta;
  * /llms.txt — markdown summary for generative-engine crawlers. Generated from
  * the same leaderboard.json the pages use, never written by hand.
  */
+// Gerado no build como arquivo (output: export).
+export const dynamic = 'force-static';
+
 export function GET() {
     const tables = MODES.filter((m) => entriesOf(m).length)
         .map((m) => {
