@@ -1,0 +1,1638 @@
+{
+ "benchmarkVersion": "light-30-gold-v7",
+ "run": {
+  "harness": {
+   "name": "kodus",
+   "version": "dev"
+  },
+  "teamConfig": null,
+  "model": {
+   "id": "muse-ember-1.1",
+   "provider": "openai_compatible",
+   "accessPath": "api"
+  },
+  "executionMode": "live",
+  "sandbox": "alive",
+  "heavy": false,
+  "reasoning": {
+   "config": "vendor-default",
+   "effortRequested": null
+  },
+  "runAt": "2026-12-10T19:44:27.516Z",
+  "mode": "balanced"
+ },
+ "results": [
+  {
+   "caseId": "fix-handle-collective-multiple-host-on-destinationcalendar-cal-com",
+   "findings": [
+    {
+     "path": "packages/core/EventManager.ts",
+     "startLine": 118,
+     "endLine": 120,
+     "severity": "high",
+     "category": "bug",
+     "description": "Crash when destinationCalendar is null or empty for Google Meet fallback \u2014 A Google Meet booking with no destination calendar, which `handleNewBooking` sets to null, crashes instead of switching to Cal Video. Guard `mainHostDestinationCalendar.integration` with optional chaining."
+    },
+    {
+     "path": "packages/trpc/server/routers/viewer/organizations/create.handler.ts",
+     "startLine": 151,
+     "endLine": 153,
+     "severity": "high",
+     "category": "bug",
+     "description": "Slug condition inverted: claimed only when billing enabled \u2014 With billing disabled the organization is created without a `slug`, and with billing enabled it prematurely claims the `slug` before payment. Restore the negated `IS_TEAM_BILLING_ENABLED` condition for `slug`, keeping `requestedSlug` gated on billing."
+    },
+    {
+     "path": "packages/core/EventManager.ts",
+     "startLine": 169,
+     "endLine": 170,
+     "severity": "high",
+     "category": "bug",
+     "description": "Non-calendar video results lose credentialId in booking references \u2014 Booking references for dedicated video meetings lose their credential, so later cancel or reschedule code cannot delete or update the meeting. Restore `result.credentialId` for non-calendar results instead of storing `undefined`."
+    },
+    {
+     "path": "packages/core/EventManager.ts",
+     "startLine": 379,
+     "endLine": 381,
+     "severity": "high",
+     "category": "bug",
+     "description": "Missing destination externalId in calendar event creation \u2014 The stored booking reference loses its `externalCalendarId` because `createEvent(c, event)` is called without `destination.externalId`, leaving `result.externalId` undefined. Later reschedule or cancel has no calendar id to target, so pass `destination.externalId` through in the no-`credentialId` and `other_calendar` branches."
+    },
+    {
+     "path": "packages/core/EventManager.ts",
+     "startLine": 511,
+     "endLine": 542,
+     "severity": "high",
+     "category": "bug",
+     "description": "Stale credential reused when DB lookup misses for a reference \u2014 One host's booking reference can be updated on another host's calendar when a missed DB lookup passes the previous host's stale `credential` to `updateEvent`. Scope `credential` per iteration and skip or fail that reference when none resolves."
+    },
+    {
+     "path": "packages/features/bookings/lib/handleNewBooking.ts",
+     "startLine": 1063,
+     "endLine": 1079,
+     "severity": "high",
+     "category": "bug",
+     "description": "Collective team calendars discarded when organizer has no destination calendar \u2014 All collected collective member calendars are silently discarded when `evt.destinationCalendar` is null, so the booking falls back to a single credential instead of creating events on each host's calendar. Initialize `evt.destinationCalendar` to an array before pushing `teamDestinationCalendars`."
+    },
+    {
+     "path": "packages/features/bookings/lib/handleNewBooking.ts",
+     "startLine": 990,
+     "endLine": 993,
+     "severity": "high",
+     "category": "bug",
+     "description": "Collective team calendars can duplicate organizer and miss first user \u2014 When `organizerUser` is not `users[0]`, the organizer's calendar is pushed twice and the actual first user's calendar is never created, since `loadUsers` has no ordering guarantee. Exclude by `organizerUser.id` instead of using `users.slice(1)`."
+    },
+    {
+     "path": "packages/features/bookings/lib/handleCancelBooking.ts",
+     "startLine": 453,
+     "endLine": 458,
+     "severity": "high",
+     "category": "bug",
+     "description": "Recurring cancel deletes only first host's events for collective bookings \u2014 All but the first host's events are orphaned on recurring cancel because `references.find` resolves only the first calendar reference per booking. Filter all calendar references and delete each, matching its credential."
+    },
+    {
+     "path": "packages/core/EventManager.ts",
+     "startLine": 208,
+     "endLine": 209,
+     "severity": "high",
+     "category": "bug",
+     "description": "Updated calendar references lose calendar and credential linkage \u2014 Later reschedule, cancel, and delete flows receive null `externalCalendarId` and `credentialId` because `CalendarManager.updateEvent` never sets `externalId` or `credentialId` for `updateLocation` to read. Set `externalId` from the passed `externalCalendarId` and `credentialId` from `credential.id`, mirroring `createEvent`."
+    },
+    {
+     "path": "packages/app-store/googlecalendar/lib/CalendarService.ts",
+     "startLine": 315,
+     "endLine": 317,
+     "severity": "high",
+     "category": "bug",
+     "description": "Delete fallback can't match falsy externalCalendarId to a calendar \u2014 Deleting a booking whose destination was a non-primary calendar deletes from the wrong calendar and orphans the real event because the fallback searching by falsy `externalCalendarId` always returns undefined. Fall back to the first `destinationCalendar` `externalId`."
+    },
+    {
+     "path": "packages/app-store/googlecalendar/lib/CalendarService.ts",
+     "startLine": 254,
+     "endLine": 256,
+     "severity": "high",
+     "category": "bug",
+     "description": "selectedCalendar fallback can never match when externalCalendarId is falsy \u2014 Updates without an `externalCalendarId`, such as legacy references, now call the Google API with an undefined `calendarId` because `selectedCalendar` can never match on that falsy value. Fall back to the first `destinationCalendar` `externalId` instead."
+    },
+    {
+     "path": "packages/app-store/office365calendar/lib/CalendarService.ts",
+     "startLine": 73,
+     "endLine": 76,
+     "severity": "high",
+     "category": "bug",
+     "description": "Office365 createEvent ignores credentialId and uses first destination calendar \u2014 Resolve the destination by `credentialId` before building the events URL."
+    },
+    {
+     "path": "packages/app-store/larkcalendar/lib/CalendarService.ts",
+     "startLine": 128,
+     "endLine": 129,
+     "severity": "high",
+     "category": "bug",
+     "description": "Lark createEvent always targets main host's calendarId for all credentials \u2014 Every host's call targets the main host's `calendarId` with that host's own auth token, failing or creating on the wrong calendar, because Lark `createEvent` ignores the `credentialId` `CalendarManager` passes per host and always uses `mainHostDestinationCalendar`. Select the destination matching `credentialId`, as Google does."
+    },
+    {
+     "path": "packages/app-store/googlecalendar/lib/CalendarService.ts",
+     "startLine": 147,
+     "endLine": 154,
+     "severity": "medium",
+     "category": "bug",
+     "description": "Hangout-link patch fails when no destination matches credentialId \u2014 Reuse the resolved `selectedCalendar` value for both calls."
+    },
+    {
+     "path": "packages/features/bookings/lib/handleCancelBooking.ts",
+     "startLine": 449,
+     "endLine": 461,
+     "severity": "medium",
+     "category": "performance",
+     "description": "Recurring deletion sweep repeated for each calendar reference \u2014 Cancellation latency and redundant provider delete calls grow multiplicatively with hosts, credentials, and bookings because the sweep repeats per calendar reference. Hoist the sweep, including its `getCalendar` calls, outside the per-reference loop so it runs once."
+    }
+   ]
+  },
+  {
+   "caseId": "add-guest-management-functionality-to-existing-bookings-cal-com",
+   "findings": [
+    {
+     "path": "packages/trpc/server/routers/viewer/bookings/addGuests.handler.ts",
+     "startLine": 46,
+     "endLine": 48,
+     "severity": "high",
+     "category": "bug",
+     "description": "`isTeamAdminOrOwner` uses `&&` so only owners pass, admins denied \u2014 Team admins are denied even though `isTeamAdmin` covers admins and owners, but combining it with `isTeamOwner` via `&&` lets only owners through. Use `||` instead of `&&` so `isTeamAdminOrOwner` matches its intended admin-or-owner check."
+    },
+    {
+     "path": "packages/trpc/server/routers/viewer/bookings/addGuests.handler.ts",
+     "startLine": 52,
+     "endLine": 56,
+     "severity": "high",
+     "category": "security",
+     "description": "Any booking attendee can add arbitrary guests to a booking \u2014 Any attendee can use the enumerable `bookingId` to spam invites and emails to arbitrary addresses on the organizer's calendar. Remove the `isAttendee` allowance and restrict this to the organizer and authorized team admins or owners, as `editLocation` does."
+    },
+    {
+     "path": "packages/trpc/server/routers/viewer/bookings/addGuests.handler.ts",
+     "startLine": 158,
+     "endLine": 165,
+     "severity": "high",
+     "category": "bug",
+     "description": "Calendar updates use caller credentials instead of organizer's \u2014 When a team admin or attendee adds guests, `getUsersCredentials(ctx.user)` and spreading caller `user` into `EventManager` miss the organizer's destination calendar, so updates hit the wrong calendar or silently do nothing. Load credentials for `booking.userId` and pass that organizer to `EventManager` instead."
+    },
+    {
+     "path": "packages/trpc/server/routers/viewer/bookings/addGuests.handler.ts",
+     "startLine": 92,
+     "endLine": 106,
+     "severity": "high",
+     "category": "bug",
+     "description": "Attendees persisted before calendar update without rollback \u2014 If `eventManager.updateCalendarAttendees` throws, guests already saved by `prisma.booking.update` stay in the database with no invite, and retries then fail as duplicates. Wrap both steps in a transaction or update the calendar before persisting attendees."
+    },
+    {
+     "path": "packages/trpc/server/routers/viewer/bookings/addGuests.handler.ts",
+     "startLine": 70,
+     "endLine": 78,
+     "severity": "high",
+     "category": "security",
+     "description": "Blacklist and attendee email checks are case-sensitive \u2014 A case variant of `guest` bypasses the lowercased `BLACKLISTED_GUEST_EMAILS` check and can duplicate an existing attendee. Normalize `guest` and attendee emails to lowercase before comparing on both paths."
+    },
+    {
+     "path": "packages/trpc/server/routers/viewer/bookings/addGuests.handler.ts",
+     "startLine": 44,
+     "endLine": 56,
+     "severity": "high",
+     "category": "bug",
+     "description": "Guests can be added to cancelled, rejected, or past bookings \u2014 Without checking `booking.status` or `booking.startTime`, canceled, rejected, or past bookings still get calendar updates and CONFIRMED emails for events that should not be joinable. Reject non-accepted or past bookings before adding guests."
+    },
+    {
+     "path": "packages/trpc/server/routers/viewer/bookings/addGuests.handler.ts",
+     "startLine": 167,
+     "endLine": 168,
+     "severity": "medium",
+     "category": "bug",
+     "description": "sendAddGuestsEmails passes raw guests instead of filtered uniqueGuests \u2014 Already-existing or blacklisted emails passed to `sendAddGuestsEmails` are treated as new and receive a fresh scheduled email. Pass `uniqueGuests` instead of `guests` so only actually added attendees get that notification."
+    },
+    {
+     "path": "packages/trpc/server/routers/viewer/bookings/addGuests.schema.ts",
+     "startLine": 3,
+     "endLine": 6,
+     "severity": "medium",
+     "category": "performance",
+     "description": "guests array has no maximum length \u2014 A single request with tens of thousands of `guests` exhausts database, SMTP, and memory through per-attendee emails and calendar updates via `Promise.all`. Add a bounded `.max()` limit to `guests` in `ZAddGuestsInputSchema`."
+    },
+    {
+     "path": "packages/trpc/server/routers/viewer/bookings/addGuests.handler.ts",
+     "startLine": 74,
+     "endLine": 90,
+     "severity": "medium",
+     "category": "bug",
+     "description": "AddGuests handler does not deduplicate submitted guests case-insensitively \u2014 Duplicate or case-variant entries in `guests` that direct API callers submit past the client dialog check produce duplicate rows or a failed `createMany`. Deduplicate `guests` case-insensitively server-side before inserting, beyond excluding `booking.attendees`."
+    },
+    {
+     "path": "apps/web/components/dialog/AddGuestsDialog.tsx",
+     "startLine": 48,
+     "endLine": 58,
+     "severity": "medium",
+     "category": "bug",
+     "description": "Invalid-email error banner persists after emails are corrected \u2014 The error banner stays visible after `handleAdd` succeeds on corrected emails or the dialog is reopened, because `isInvalidEmail` is never reset. Reset `isInvalidEmail` to false at the start of `handleAdd` and on success."
+    },
+    {
+     "path": "apps/web/components/booking/BookingListItem.tsx",
+     "startLine": 193,
+     "endLine": 200,
+     "severity": "medium",
+     "category": "bug",
+     "description": "New translation keys render as raw strings in English \u2014 English users see raw key strings for the menu label, toasts, error messages, and email subjects and bodies because the new keys have no entries in `apps/web/public/static/locales/en/common.json`. Add English translations there for every new key referenced by the changed code."
+    },
+    {
+     "path": "apps/web/components/dialog/AddGuestsDialog.tsx",
+     "startLine": 42,
+     "endLine": 44,
+     "severity": "medium",
+     "category": "bug",
+     "description": "onError fallback unreachable and shows 'undefined:' prefix \u2014 Users see a literal `undefined:` prefix on network errors, while the `unable_to_add_guests` fallback never triggers because the interpolated `message` is always non-empty. Build the fallback first, prefixing `err.data?.code` only when present and using `unable_to_add_guests` when the translated message is empty."
+    }
+   ]
+  },
+  {
+   "caseId": "oauth-credential-sync-and-app-integration-enhancements-cal-com",
+   "findings": [
+    {
+     "path": "packages/app-store/googlecalendar/lib/CalendarService.ts",
+     "startLine": 97,
+     "endLine": 100,
+     "severity": "high",
+     "category": "bug",
+     "description": "Google credential stores SafeParse wrapper instead of token data \u2014 The next `googleCredentialSchema.parse(credential.key)` will fail because the stored `key` is the `{success, data}` wrapper from `parseRefreshTokenResponse`, not the token shape. Store `key.data` instead, matching the Office365 and Zoom callers."
+    },
+    {
+     "path": "packages/app-store/_utils/oauth/parseRefreshTokenResponse.ts",
+     "startLine": 25,
+     "endLine": 27,
+     "severity": "high",
+     "category": "bug",
+     "description": "Bogus literal refresh_token overwrites real credential token \u2014 When the sync endpoint omits `refresh_token`, Office365 and Zoom will persist the literal `refresh_token` string, so the next refresh presents a bogus token and fails. Preserve the existing credential token at the callers instead of synthesizing one."
+    },
+    {
+     "path": "packages/app-store/zoho-bigin/lib/CalendarService.ts",
+     "startLine": 92,
+     "endLine": 94,
+     "severity": "high",
+     "category": "bug",
+     "description": "Bigin passes credentialId instead of userId to refreshOAuthTokens \u2014 Bigin passes `credentialId` as `calcomUserId`, so the sync endpoint receives a credential id and syncs the wrong user or none. Pass `credential.userId` to `refreshOAuthTokens`, as the other callers do."
+    },
+    {
+     "path": "packages/app-store/salesforce/lib/CalendarService.ts",
+     "startLine": 90,
+     "endLine": 99,
+     "severity": "high",
+     "category": "bug",
+     "description": "Connection uses expired Salesforce token after refresh \u2014 Requests authenticate with the expired `credentialKey.access_token` just replaced, since the `Connection` is still built from the old `credentialKey` values. Build it from `accessTokenParsed.data` instead."
+    },
+    {
+     "path": "packages/app-store/_utils/oauth/refreshOAuthTokens.ts",
+     "startLine": 8,
+     "endLine": 14,
+     "severity": "high",
+     "category": "performance",
+     "description": "Sync-endpoint fetch has no timeout and can hang indefinitely \u2014 A hanging `CALCOM_CREDENTIAL_SYNC_ENDPOINT` now blocks every token refresh and the awaiting calendar or video operation indefinitely. Add `AbortSignal.timeout` to bound the fetch."
+    },
+    {
+     "path": "packages/app-store/salesforce/lib/CalendarService.ts",
+     "startLine": 75,
+     "endLine": 86,
+     "severity": "high",
+     "category": "bug",
+     "description": "Token fetch rejects successful responses when statusText is empty \u2014 `statusText` is empty over HTTP/2, so `getClient` throws on successful 200 responses and Salesforce becomes unusable. Check `response.ok` or `response.status` instead of `statusText`."
+    },
+    {
+     "path": "packages/app-store/webex/lib/VideoApiAdapter.ts",
+     "startLine": 62,
+     "endLine": 78,
+     "severity": "high",
+     "category": "bug",
+     "description": "Synced Webex refresh response fails strict token validation \u2014 In credential-sharing mode every synced Webex refresh is rejected, because `refreshOAuthTokens` returns only the access token and expiry while `webexRefreshedTokenSchema` also requires `scope`, `token_type`, `refresh_token`, and `refresh_token_expires_in`. Route it through `parseRefreshTokenResponse` like Zoom and preserve the stored `refresh_token`."
+    },
+    {
+     "path": "packages/app-store/googlecalendar/lib/CalendarService.ts",
+     "startLine": 86,
+     "endLine": 96,
+     "severity": "high",
+     "category": "bug",
+     "description": "Sync refreshOAuthTokens Response makes Google token undefined \u2014 In sync mode `token` is undefined because `refreshOAuthTokens` returns a fetch `Response`, not the shape behind `res?.data`, so reading `token.access_token` throws. Normalize the sync response to the shape each caller expects before using it.\n\n**Also found in:**\n- `packages/app-store/hubspot/lib/CalendarService.ts:177-191`\n- `packages/app-store/zohocrm/lib/CalendarService.ts:204-217`\n- `packages/app-store/larkcalendar/lib/CalendarService.ts:67-84`"
+    },
+    {
+     "path": "packages/app-store/_utils/oauth/parseRefreshTokenResponse.ts",
+     "startLine": 5,
+     "endLine": 11,
+     "severity": "medium",
+     "category": "bug",
+     "description": "Token response schema strips unknown fields like expires_in and refresh_token \u2014 The computed keys in `minimumTokenResponseSchema` do not form a catch-all, so `expires_in`, `expiry_date`, and `refresh_token` are stripped and callers compute `NaN` expiries. Use a real catch-all schema to preserve those fields."
+    },
+    {
+     "path": "packages/app-store/salesforce/lib/CalendarService.ts",
+     "startLine": 75,
+     "endLine": 86,
+     "severity": "medium",
+     "category": "performance",
+     "description": "Salesforce refreshes token and writes DB on every service construction \u2014 Every calendar operation pays an extra fetch and DB write even when the stored token is still valid, because `getClient` refreshes unconditionally. Gate it on expiry or restore jsforce's built-in refresh."
+    },
+    {
+     "path": "apps/web/pages/api/webhook/app-credential.ts",
+     "startLine": 62,
+     "endLine": 90,
+     "severity": "medium",
+     "category": "bug",
+     "description": "Concurrent deliveries can create duplicate credentials for a user/app \u2014 Two concurrent deliveries can both miss `findFirst` and create duplicates, after which `findFirst` updates an arbitrary credential. Use an atomic upsert keyed on `(userId, appId)` or add a unique constraint on `credential`."
+    },
+    {
+     "path": "apps/web/pages/api/webhook/app-credential.ts",
+     "startLine": 24,
+     "endLine": 27,
+     "severity": "medium",
+     "category": "security",
+     "description": "Webhook secret compared with non-constant-time equality \u2014 The `!==` comparison short-circuits on the first differing character, leaking `CALCOM_WEBHOOK_SECRET` through timing and enabling byte-by-byte brute force. Compare equal-length buffers with `crypto.timingSafeEqual` instead."
+    },
+    {
+     "path": "apps/web/pages/api/webhook/app-credential.ts",
+     "startLine": 57,
+     "endLine": 59,
+     "severity": "medium",
+     "category": "bug",
+     "description": "Unvalidated decryption can crash with 500 and store bad credential keys \u2014 A malformed ciphertext makes `symmetricDecrypt` or `JSON.parse` throw an unhandled 500, and non-object values stored as the credential `key` crash later parsing. Catch failures with a 400 and validate the decrypted value is an object."
+    }
+   ]
+  },
+  {
+   "caseId": "sms-workflow-reminder-retry-count-tracking-cal-com",
+   "findings": [
+    {
+     "path": "packages/features/ee/workflows/api/scheduleSMSReminders.ts",
+     "startLine": 38,
+     "endLine": 42,
+     "severity": "high",
+     "category": "bug",
+     "description": "Retry cleanup deletes scheduled and non-SMS reminders \u2014 A scheduled SMS reminder tracking its Twilio SID could lose its record and orphan its message, and non-SMS reminders could be deleted too. Add `method: WorkflowMethods.SMS` and `scheduled: false` to the `deleteMany` retry branch so only failed unscheduled SMS reminders match."
+    },
+    {
+     "path": "packages/features/ee/workflows/api/scheduleSMSReminders.ts",
+     "startLine": 190,
+     "endLine": 197,
+     "severity": "high",
+     "category": "bug",
+     "description": "Failed retry-count update in catch aborts remaining SMS reminders \u2014 All remaining reminders and the success response are skipped if the `prisma.workflowReminder.update` in `catch` throws after a concurrent `deleteMany` removes the row. Wrap the catch-path update and log its failure so processing continues."
+    },
+    {
+     "path": "packages/features/ee/workflows/api/scheduleSMSReminders.ts",
+     "startLine": 179,
+     "endLine": 186,
+     "severity": "medium",
+     "category": "bug",
+     "description": "Stale retryCount snapshot can undercount retries in concurrent runs \u2014 Deletion is delayed beyond two failures when two overlapping cron runs both write `reminder.retryCount + 1` from the same stale snapshot, undercounting retries. Use atomic `increment: 1` for `retryCount` in both failure paths instead."
+    },
+    {
+     "path": "packages/features/ee/workflows/api/scheduleSMSReminders.ts",
+     "startLine": 178,
+     "endLine": 187,
+     "severity": "medium",
+     "category": "bug",
+     "description": "Reminders with missing recipient or message never increment retryCount \u2014 Reminders missing a recipient or message keep being selected and reprocessed every cron run because the `message && sendTo` guard prevents incrementing `retryCount`. Handle that case before the guard by incrementing `retryCount` or otherwise marking the reminder."
+    },
+    {
+     "path": "packages/prisma/schema.prisma",
+     "startLine": 1000,
+     "endLine": 1000,
+     "severity": "medium",
+     "category": "performance",
+     "description": "WorkflowReminder retryCount predicate lacks supporting index \u2014 Every cron run scans the full `WorkflowReminder` table to evaluate the `retryCount` predicate in `deleteMany`, slowing as the table grows. Add an index on `retryCount`, `method`, and `scheduled`, or fold the condition into an existing indexed predicate."
+    }
+   ]
+  },
+  {
+   "caseId": "feat-2fa-backup-codes-cal-com",
+   "findings": [
+    {
+     "path": "packages/features/auth/lib/next-auth-options.ts",
+     "startLine": 131,
+     "endLine": 144,
+     "severity": "critical",
+     "category": "security",
+     "description": "Backup-code login bypasses password check when totpCode is supplied \u2014 A dummy `credentials.totpCode` plus a stolen backup code logs in without password verification, because the check above runs only when `totpCode` is absent and this branch never checks `credentials.password`. Verify the password inside this branch for password accounts, mirroring `disable.ts`, before consuming the code."
+    },
+    {
+     "path": "packages/features/auth/lib/next-auth-options.ts",
+     "startLine": 143,
+     "endLine": 156,
+     "severity": "high",
+     "category": "security",
+     "description": "Non-atomic backup-code consumption allows double redemption and resurrection \u2014 Two concurrent logins with the same code can both pass `indexOf` before either `prisma.user.update` lands, redeeming a single-use code twice or resurrecting a consumed one. Nullify the matched code via an atomic conditional update so exactly one redemption succeeds."
+    },
+    {
+     "path": "apps/web/pages/api/auth/two-factor/totp/disable.ts",
+     "startLine": 47,
+     "endLine": 64,
+     "severity": "high",
+     "category": "security",
+     "description": "Backup-code disable branch lacks per-user rate limiting \u2014 A stolen session and password can brute-force backup and 6-digit TOTP codes through this handler with unlimited requests, unlike `authorize` which calls `checkRateLimitAndThrowError` per attempt. Apply the same per-user rate limit before verifying codes here."
+    },
+    {
+     "path": "apps/web/pages/auth/login.tsx",
+     "startLine": 221,
+     "endLine": 221,
+     "severity": "high",
+     "category": "bug",
+     "description": "Backup code is unreachable on external TOTP login \u2014 Users redirected for external TOTP (`totpEmail` present) never see the lost-access button because this footer shows `ExternalTotpFooter`, not `TwoFactorFooter`, leaving `BackupCode` unreachable. Render the switch that sets `twoFactorLostAccess` in the external-TOTP footer as well."
+    },
+    {
+     "path": "packages/features/auth/lib/next-auth-options.ts",
+     "startLine": 144,
+     "endLine": 145,
+     "severity": "high",
+     "category": "bug",
+     "description": "Uppercase backup codes fail to match stored lowercase codes \u2014 An uppercase pasted code (placeholder `XXXXX-XXXXX`, stored codes are lowercase hex) never matches in `indexOf`, so login fails with `IncorrectBackupCode` despite being valid. Trim and lowercase `credentials.backupCode` before `indexOf`.\n\n**Also found in:**\n- `apps/web/pages/api/auth/two-factor/totp/disable.ts:61-64`"
+    },
+    {
+     "path": "apps/web/pages/api/auth/two-factor/totp/disable.ts",
+     "startLine": 58,
+     "endLine": 61,
+     "severity": "medium",
+     "category": "bug",
+     "description": "Non-string backupCode value throws unhandled TypeError in replaceAll \u2014 Validate `typeof req.body.backupCode === 'string'` before calling `replaceAll`."
+    },
+    {
+     "path": "apps/web/components/settings/DisableTwoFactorModal.tsx",
+     "startLine": 122,
+     "endLine": 124,
+     "severity": "medium",
+     "category": "bug",
+     "description": "Cancel and dialog close leave stale 2FA form state on reopen \u2014 Because this modal stays mounted and neither Cancel nor `onOpenChange` calls `resetForm`, reopening resurrects the prior mode, error, and hidden stale `backupCode`/password values. Call `resetForm` and clear `twoFactorLostAccess` on cancel/close, as the enable modal does with `resetState`."
+    },
+    {
+     "path": "apps/web/components/settings/EnableTwoFactorModal.tsx",
+     "startLine": 278,
+     "endLine": 279,
+     "severity": "medium",
+     "category": "bug",
+     "description": "Backup codes copied toast shown even when clipboard write fails \u2014 A rejected `navigator.clipboard.writeText` (permissions or insecure context) still triggers the `backup_codes_copied` success toast via `showToast`, even though nothing was copied. Await `writeText` in a try/catch and only toast success after it resolves."
+    },
+    {
+     "path": "apps/web/playwright/login.2fa.e2e.ts",
+     "startLine": 12,
+     "endLine": 12,
+     "severity": "medium",
+     "category": "bug",
+     "description": "Missing e2e tests for backup-code login and 2FA disable with backup code \u2014 Consumption, normalization, or branch-order regressions noted in the `TODO` would ship undetected, since this suite only covers TOTP login and code display/download, not actual backup-code login or disable. Add e2e cases that log in and disable 2FA with a displayed backup code and assert it cannot be reused."
+    }
+   ]
+  },
+  {
+   "caseId": "feat-convert-insightsbookingservice-to-use-prisma-sql-raw-queries-cal-com",
+   "findings": [
+    {
+     "path": "packages/lib/server/service/insightsBooking.ts",
+     "startLine": 68,
+     "endLine": 95,
+     "severity": "medium",
+     "category": "bug",
+     "description": "Removing findMany and returning Sql breaks existing WhereInput callers \u2014 Existing callers that pass `where` and `select` for merged results will fail to compile or silently lose their filter. Restore `findMany` or keep `getAuthorizationConditions` and `getFilterConditions` returning `WhereInput`, and make `getBaseConditions` preserve caller `where`."
+    },
+    {
+     "path": "packages/lib/server/service/insightsBooking.ts",
+     "startLine": 29,
+     "endLine": 34,
+     "severity": "medium",
+     "category": "bug",
+     "description": "InsightsBookingServicePublicOptions allows team scope without teamId \u2014 A team call omitting `teamId` now compiles, then fails Zod validation and silently returns empty results via `1=0`. Restore the discriminated union for `InsightsBookingServicePublicOptions` requiring `teamId` for `scope: \"team\"`."
+    },
+    {
+     "path": "packages/lib/server/service/insightsBooking.ts",
+     "startLine": 164,
+     "endLine": 168,
+     "severity": "medium",
+     "category": "bug",
+     "description": "Raw JS arrays in ANY() may not encode as PostgreSQL int[] \u2014 If Prisma encodes `teamIds` and `uniqueUserIds` as scalars rather than `int[]`, composed `$queryRaw` calls fail at runtime for org and team scopes. Use `Prisma.join` with `IN` or an explicit `int[]` cast instead of raw arrays in `ANY(...)`."
+    },
+    {
+     "path": "packages/lib/server/service/__tests__/insightsBooking.integration-test.ts",
+     "startLine": 429,
+     "endLine": 437,
+     "severity": "medium",
+     "category": "bug",
+     "description": "Caching tests for authorization and filter conditions were deleted \u2014 Without coverage, a regression rebuilding `cachedAuthConditions` or `cachedFilterConditions` on every call would go uncaught, adding repeated DB queries via `isOrgOwnerOrAdmin` and repository lookups. Restore caching tests for `getAuthorizationConditions` and `getFilterConditions`."
+    },
+    {
+     "path": "packages/lib/server/service/__tests__/insightsBooking.integration-test.ts",
+     "startLine": 477,
+     "endLine": 491,
+     "severity": "medium",
+     "category": "bug",
+     "description": "getBaseConditions test assumes Booking insert creates denormalized row \u2014 If `Booking` inserts do not synchronously create `BookingTimeStatusDenormalized` rows, the query returns nothing and this test fails or flakes. Create the denormalized row directly, or assert on `getBaseConditions` output instead of querying it."
+    }
+   ]
+  },
+  {
+   "caseId": "enhance-embed-url-handling-and-validation-system-discourse-cursor",
+   "findings": [
+    {
+     "path": "app/models/post.rb",
+     "startLine": 130,
+     "endLine": 133,
+     "severity": "medium",
+     "category": "security",
+     "description": "Raw HTML posts bypass sanitization enabling stored XSS \u2014 Any feed author can store script that runs for logged-in viewers because `cook` returns `raw` verbatim when `cook_method` is `Post.cook_methods[:raw_html]`. Sanitize imported HTML with the normal or allowlist sanitizer before storing it as `raw_html`."
+    },
+    {
+     "path": "app/controllers/embed_controller.rb",
+     "startLine": 24,
+     "endLine": 26,
+     "severity": "medium",
+     "category": "security",
+     "description": "Embed gate trusts Referer instead of validating embed_url host \u2014 Unauthenticated clients can forge `request.referer` with `curl` to trigger fetches and topic creation, since `ensure_embeddable` never validates `params[:embed_url]` host against `SiteSetting.embeddable_host`. Validate the `embed_url` host server-side and stop treating `Referer` as authorization."
+    },
+    {
+     "path": "app/models/topic_embed.rb",
+     "startLine": 11,
+     "endLine": 13,
+     "severity": "medium",
+     "category": "security",
+     "description": "Post URL interpolated unescaped into HTML footer permits markup injection \u2014 A quote or tag in `url` breaks out of the anchor in the imported-from footer and injects markup into the stored post, since only the `https?://` prefix is checked. Escape `url` with `ERB::Util.html_escape` for both attribute and text contexts before interpolation."
+    },
+    {
+     "path": "app/models/topic_embed.rb",
+     "startLine": 48,
+     "endLine": 52,
+     "severity": "medium",
+     "category": "security",
+     "description": "import_remote allows SSRF via unvalidated URLs and redirects to internal hosts \u2014 A page on the embeddable host can redirect the `Sidekiq` worker to cloud metadata or internal services because `import_remote` uses `open(url)` without revalidating scheme, host, or resolved IP after redirects. Fetch only validated `http`/`https` URLs, revalidate after each redirect, and block private and link-local destinations."
+    },
+    {
+     "path": "app/models/topic_embed.rb",
+     "startLine": 48,
+     "endLine": 50,
+     "severity": "medium",
+     "category": "performance",
+     "description": "import_remote loads unbounded remote response without timeouts \u2014 A slow or huge same-host response exhausts worker memory and holds its slot indefinitely because `import_remote` uses `open(url).read` with no timeout or byte limit. Stream the body with explicit open/read timeouts and a maximum byte cap, aborting oversized responses."
+    },
+    {
+     "path": "app/jobs/scheduled/poll_feed.rb",
+     "startLine": 35,
+     "endLine": 36,
+     "severity": "medium",
+     "category": "bug",
+     "description": "Nil feed content raises NoMethodError and aborts polling \u2014 One item without `content` makes `i.content.scrub` raise `NoMethodError`, aborting the whole poll (with `retry: false`) before remaining items import. Fall back to `i.description`/`i.summary` and skip nil content per item instead of failing the batch."
+    },
+    {
+     "path": "app/models/topic_embed.rb",
+     "startLine": 20,
+     "endLine": 28,
+     "severity": "medium",
+     "category": "bug",
+     "description": "Concurrent imports for the same URL race and raise RecordNotUnique \u2014 Concurrent imports both pass `embed.blank?`, create duplicate topics/posts, then the loser raises `RecordNotUnique` on the unique `embed_url` index after side effects. Create-or-reuse the embed atomically and rescue `RecordNotUnique` by reloading the existing embed."
+    },
+    {
+     "path": "lib/post_revisor.rb",
+     "startLine": 84,
+     "endLine": 87,
+     "severity": "medium",
+     "category": "bug",
+     "description": "Failed post save ignored, prematurely advancing embed SHA1 \u2014 `TopicEmbed.import` advances `content_sha1` even when `@post.save` fails in `PostRevisor`, permanently suppressing an update whose revised raw was never persisted. Check the save result and update `content_sha1` only after the revision succeeds."
+    },
+    {
+     "path": "lib/topic_retriever.rb",
+     "startLine": 39,
+     "endLine": 42,
+     "severity": "medium",
+     "category": "performance",
+     "description": "Every cache-miss embed retrieval synchronously re-runs the full PollFeed job \u2014 Each cache-miss retrieval in `TopicRetriever` synchronously runs `Jobs::PollFeed.new.execute({})`, refetching the entire feed per distinct URL and multiplying network and DB work despite unused `feed_key`. Poll only from the scheduled job or cache the result instead of re-running it per miss."
+    },
+    {
+     "path": "app/assets/javascripts/embed.js",
+     "startLine": 15,
+     "endLine": 17,
+     "severity": "medium",
+     "category": "security",
+     "description": "Substring origin check allows prefix origins to forge resize messages \u2014 A foreign window at a prefix origin like `https://discourse.example.co` passes `discourseUrl.indexOf(e.origin)`, forging `discourse-resize` messages to manipulate iframe height. Compare `e.origin` exactly against the origin parsed from `discourseUrl`."
+    },
+    {
+     "path": "spec/controllers/embed_controller_spec.rb",
+     "startLine": 40,
+     "endLine": 46,
+     "severity": "medium",
+     "category": "bug",
+     "description": "Spec still expects synchronous TopicRetriever instead of enqueued job \u2014 The suite fails and the enqueue contract stays unverified because this spec still expects `TopicRetriever.new.retrieve` while the controller now calls `Jobs.enqueue`. Expect `Jobs.enqueue` with `:retrieve_topic`, `embed_url`, and `user_id` arguments instead."
+    },
+    {
+     "path": "lib/tasks/disqus.thor",
+     "startLine": 146,
+     "endLine": 149,
+     "severity": "medium",
+     "category": "bug",
+     "description": "Disqus import aborts remaining threads when a remote fetch fails \u2014 One dead or invalid `t[:link]` raises from `TopicEmbed.import_remote` with no rescue and aborts all remaining Disqus threads. Rescue per-thread fetch failures, log `t[:link]`, and continue importing the remaining threads."
+    },
+    {
+     "path": "db/migrate/20131219203905_add_cook_method_to_posts.rb",
+     "startLine": 3,
+     "endLine": 3,
+     "severity": "medium",
+     "category": "performance",
+     "description": "NOT NULL cook_method with default rewrites and locks posts table \u2014 Add `cook_method` without the default rewrite, backfill in batches, then enforce NOT NULL."
+    },
+    {
+     "path": "app/models/topic_embed.rb",
+     "startLine": 62,
+     "endLine": 72,
+     "severity": "medium",
+     "category": "bug",
+     "description": "Protocol-relative URLs rewritten to wrong host \u2014 Exclude `//` from the prefix rewrite or resolve `href`/`src` with `URI.join` against the source URL."
+    }
+   ]
+  },
+  {
+   "caseId": "feature-can-edit-category-host-relationships-for-embedding-discourse-cursor",
+   "findings": [
+    {
+     "path": "app/models/embeddable_host.rb",
+     "startLine": 2,
+     "endLine": 17,
+     "severity": "high",
+     "category": "bug",
+     "description": "Host with port stored never matches uri.host lookup \u2014 Valid embeds are always rejected because `record_for_host` compares `uri.host`, which drops the port, against a stored host like `example.com:8080`. Strip the port in `before_validation` or include it in the lookup."
+    },
+    {
+     "path": "db/migrate/20150818190757_create_embeddable_hosts.rb",
+     "startLine": 9,
+     "endLine": 16,
+     "severity": "high",
+     "category": "bug",
+     "description": "Unguarded category lookups crash migration on empty results \u2014 Installs lacking `embed_category` or `uncategorized_category_id` rows abort the migration with `NoMethodError` from unchecked `[0]` lookups. Guard both `[0]` lookups and fall back safely when no row exists."
+    },
+    {
+     "path": "db/migrate/20150818190757_create_embeddable_hosts.rb",
+     "startLine": 24,
+     "endLine": 26,
+     "severity": "high",
+     "category": "bug",
+     "description": "Raw interpolated SQL inserts unnormalized embeddable hosts \u2014 Migrated hosts like `http://example.com` bypass `EmbeddableHost` normalization, never match `lower(host) = uri.host`, and quoted values break raw interpolated SQL. Insert through the model or normalized parameterized SQL in canonical form."
+    },
+    {
+     "path": "app/assets/javascripts/discourse/models/store.js.es6",
+     "startLine": 196,
+     "endLine": 201,
+     "severity": "high",
+     "category": "bug",
+     "description": "Null *_ids value throws during hydration in plural branch \u2014 Payloads with a null `*_ids` value throw during hydration because `obj[k].map` runs unconditionally. Guard with `(obj[k] || []).map` so null hydrates as an empty collection."
+    },
+    {
+     "path": "app/assets/javascripts/admin/components/embeddable-host.js.es6",
+     "startLine": 25,
+     "endLine": 28,
+     "severity": "high",
+     "category": "bug",
+     "description": "edit() throws TypeError when host.category is missing \u2014 Hosts without a loaded category cannot be edited because `edit()` reads `host.category.id` unguarded, throwing `TypeError` after `findById` misses or `save()` leaves `categoryId` null. Fall back to `host.category_id` when `category` is missing."
+    },
+    {
+     "path": "app/models/embeddable_host.rb",
+     "startLine": 5,
+     "endLine": 8,
+     "severity": "medium",
+     "category": "bug",
+     "description": "Nil host causes NoMethodError in before_validation callback \u2014 A blank or missing `host` crashes the `before_validation` callback with `NoMethodError` on `host.sub!` instead of failing validation cleanly. Guard with `host&.sub!` or return early when `host` is blank."
+    },
+    {
+     "path": "app/models/embeddable_host.rb",
+     "startLine": 1,
+     "endLine": 4,
+     "severity": "medium",
+     "category": "bug",
+     "description": "Missing uniqueness on host allows duplicates with different categories \u2014 Duplicate `host` rows with different categories make `record_for_host` return an arbitrary `.first` match. Add a uniqueness validation and unique index on the normalized `host`."
+    },
+    {
+     "path": "app/controllers/admin/embeddable_hosts_controller.rb",
+     "startLine": 9,
+     "endLine": 17,
+     "severity": "medium",
+     "category": "bug",
+     "description": "Missing embeddable host crashes update and destroy with NoMethodError \u2014 A stale or bogus `id` crashes `update` and `destroy` with `NoMethodError` because `EmbeddableHost.where(id:).first` can be nil. Return 404 when no record is found before calling `save_host` or `destroy`."
+    },
+    {
+     "path": "app/controllers/admin/embeddable_hosts_controller.rb",
+     "startLine": 23,
+     "endLine": 23,
+     "severity": "medium",
+     "category": "bug",
+     "description": "Possible nil dereference of embeddable_host params crashes request \u2014 Requests without the `embeddable_host` wrapper crash on `params[:embeddable_host][:host]` instead of failing validation. Use `params.fetch(:embeddable_host, {})` or permitted params with defaults."
+    },
+    {
+     "path": "app/controllers/admin/embeddable_hosts_controller.rb",
+     "startLine": 24,
+     "endLine": 24,
+     "severity": "medium",
+     "category": "bug",
+     "description": "Bogus category_id accepted for embeddable host \u2014 A bogus `category_id` saves successfully, then breaks the category badge, edit action, and topic import because `belongs_to :category` adds no check. Validate the category exists before saving."
+    }
+   ]
+  },
+  {
+   "caseId": "optimize-header-layout-performance-with-flexbox-mixins-discourse-cursor",
+   "findings": []
+  },
+  {
+   "caseId": "feature-automatically-downsize-large-images-discourse-cursor",
+   "findings": [
+    {
+     "path": "app/models/optimized_image.rb",
+     "startLine": 145,
+     "endLine": 151,
+     "severity": "high",
+     "category": "bug",
+     "description": "Duplicate downsize definitions overwrite the legacy 4-arg signature \u2014 Any legacy caller to the first `self.downsize` now hits the second definition, binding height to `opts` and crashing in `optimize` with an `ArgumentError`. Remove the 4-arg definition and update all `downsize` callers to the single dimensions-based signature."
+    },
+    {
+     "path": "app/controllers/uploads_controller.rb",
+     "startLine": 67,
+     "endLine": 67,
+     "severity": "high",
+     "category": "bug",
+     "description": "Animated GIF downsizing passes percentage dimensions to gifsicle \u2014 Animated GIFs route via `downsize_instructions_animated` to gifsicle, which rejects `80%` for `--resize-fit`, so oversized GIF uploads always fail validation. Compute explicit `WIDTHxHEIGHT` pixel dimensions for GIFs instead of passing a percentage."
+    },
+    {
+     "path": "app/controllers/uploads_controller.rb",
+     "startLine": 55,
+     "endLine": 55,
+     "severity": "high",
+     "category": "security",
+     "description": "Hardcoded 10MB download limit bypasses configured image size limit \u2014 A hardcoded `10.megabytes` in `FileHelper.download` lets API callers force fetching from arbitrary URLs beyond a site's smaller configured limit. Bound it by `SiteSetting.max_image_size_kb.kilobytes` (explicitly scaled if needed) instead."
+    },
+    {
+     "path": "app/assets/javascripts/discourse/lib/utilities.js",
+     "startLine": 180,
+     "endLine": 185,
+     "severity": "high",
+     "category": "bug",
+     "description": "Hardcoded maxSizeKB discards configured image and attachment limits \u2014 Hardcoding `maxSizeKB` to 10 MB discards `max_image_size_kb` and `max_attachment_size_kb`, so attachments upload in full before `UploadValidator` rejects them and sites over 10 MB block valid files. Use the configured attachment limit and derive the image limit from `max_image_size_kb` instead of a constant."
+    },
+    {
+     "path": "app/controllers/uploads_controller.rb",
+     "startLine": 66,
+     "endLine": 69,
+     "severity": "medium",
+     "category": "bug",
+     "description": "Upload loop ignores OptimizedImage.downsize failure \u2014 Ignoring the result of `OptimizedImage.downsize`, where `convert_with` returns `false` on failure, wastes retries and sends the still-oversized tempfile to `Upload.create_for` for rejection. Break when `downsize` returns `false` or size stops shrinking so validation handles it."
+    },
+    {
+     "path": "app/controllers/uploads_controller.rb",
+     "startLine": 64,
+     "endLine": 68,
+     "severity": "medium",
+     "category": "performance",
+     "description": "Unbounded image downsize loop repeatedly decodes oversized uploads \u2014 A direct multipart POST bypasses the client cap, so repeated decoding via `ImageOptim.optimize_image!` on an arbitrarily large image can exhaust the server before `UploadValidator` runs. Enforce a maximum tempfile size before the loop and stop when a pass does not shrink it."
+    },
+    {
+     "path": "app/controllers/uploads_controller.rb",
+     "startLine": 64,
+     "endLine": 67,
+     "severity": "medium",
+     "category": "bug",
+     "description": "Large SVG uploads are sent through ImageMagick downsize and can be corrupted \u2014 Because `FileHelper.is_image?` includes `.svg`, oversized SVGs are converted in place, unlike in `Upload.create_for`, risking corruption and a nil `svg` crash downstream. Exclude `.svg` from the loop so oversized vectors are rejected cleanly."
+    }
+   ]
+  },
+  {
+   "caseId": "fix-proper-handling-of-group-memberships-discourse-cursor",
+   "findings": [
+    {
+     "path": "app/assets/javascripts/admin/templates/group_member.hbs",
+     "startLine": 1,
+     "endLine": 1,
+     "severity": "high",
+     "category": "bug",
+     "description": "group_member template references undefined `member` and `automatic` \u2014 Remove passes undefined `member` to `removeMember`, throwing on `member.get('username')`, while undefined `automatic` wrongly shows the link for automatic groups. Use the item context directly for `avatar` and `removeMember`, and pass the group's `automatic` into the item view."
+    },
+    {
+     "path": "app/controllers/admin/groups_controller.rb",
+     "startLine": 71,
+     "endLine": 75,
+     "severity": "high",
+     "category": "bug",
+     "description": "add_members raises duplicate error for existing group members \u2014 A repeat Add via `add_members` calls `group.add(user)` for existing members, so `users.push` violates the `group_users` unique index and aborts remaining usernames. Skip users already in the group before adding, restoring the idempotent no-op from `usernames=`."
+    },
+    {
+     "path": "app/assets/javascripts/admin/controllers/admin-group.js.es6",
+     "startLine": 11,
+     "endLine": 14,
+     "severity": "medium",
+     "category": "bug",
+     "description": "totalPages reports extra empty page on exact multiples of limit \u2014 Next navigation lands on an empty page when `user_count` is an exact multiple of `limit`, because `totalPages` uses `Math.floor(user_count / limit) + 1`. Use `Math.ceil(user_count / limit)` in `totalPages` instead."
+    },
+    {
+     "path": "app/assets/javascripts/discourse/models/group.js",
+     "startLine": 23,
+     "endLine": 23,
+     "severity": "medium",
+     "category": "bug",
+     "description": "findMembers loads empty final page after last member is removed \u2014 Removing last members on the final page leaves an empty list because `findMembers` clamps `offset` only to `user_count`. Clamp `offset` to the start of the last page using `user_count` and `limit`, or reset it when it exceeds the new total."
+    },
+    {
+     "path": "app/controllers/admin/groups_controller.rb",
+     "startLine": 22,
+     "endLine": 25,
+     "severity": "medium",
+     "category": "bug",
+     "description": "Create silently drops alias_level, new groups always default to 0 \u2014 The admin's choice is ignored and new groups fall back to default `0`, because `create` sets only `name` and `visible` despite `alias_level` sent by `Group#asJSON`. Assign `group.alias_level` from `params` in `create`, using the same `present?` guard as `update`."
+    },
+    {
+     "path": "app/controllers/admin/groups_controller.rb",
+     "startLine": 90,
+     "endLine": 90,
+     "severity": "medium",
+     "category": "bug",
+     "description": "Removed member's primary_group_id is not cleared on removal \u2014 The removed user keeps a group they no longer belong to as primary because `group.users.delete(user_id)` leaves `primary_group_id` untouched, unlike `destroy_deletions` via `usernames=`. Clear `primary_group_id` for that user when it matches this group."
+    },
+    {
+     "path": "app/controllers/groups_controller.rb",
+     "startLine": 22,
+     "endLine": 26,
+     "severity": "medium",
+     "category": "performance",
+     "description": "Members endpoint accepts unbounded client-supplied limit \u2014 Anyone who can view a large group can request `limit=1000000` and force loading and serializing all members in one response. Cap `limit` server-side at `50` (or another fixed maximum) regardless of the requested value."
+    },
+    {
+     "path": "app/controllers/groups_controller.rb",
+     "startLine": 22,
+     "endLine": 26,
+     "severity": "medium",
+     "category": "bug",
+     "description": "Negative or zero limit and negative offset reach PostgreSQL and poison meta \u2014 Negative `limit` and `offset` cast via `to_i` reach PostgreSQL and raise a `500`, while `limit=0` poisons pagination via `meta.limit`. Clamp `limit` to a positive range and `offset` to `>= 0` on the server before querying."
+    }
+   ]
+  },
+  {
+   "caseId": "feature-localization-fallbacks-server-side-discourse-cursor",
+   "findings": [
+    {
+     "path": "config/initializers/i18n.rb",
+     "startLine": 13,
+     "endLine": 17,
+     "severity": "high",
+     "category": "bug",
+     "description": "Missing default_locale crashes FallbackLocaleList#[] with NoMethodError \u2014 Every translation lookup fails when `SiteSetting.default_locale` is missing, aborting the request before `compact` can discard nil. Only call `to_sym` on a present value so nil or blank locales fall through to `:en`."
+    },
+    {
+     "path": "app/controllers/application_controller.rb",
+     "startLine": 159,
+     "endLine": 159,
+     "severity": "medium",
+     "category": "bug",
+     "description": "Fallback locales only loaded in set_locale filter \u2014 Translations outside `ApplicationController#set_locale`, such as in jobs, mailers, or boot-time `I18n.t`, miss site and `en` fallbacks, and `translate_accelerator` caches those misses. Load fallbacks in the translation path, include the chain in the cache key, and skip caching misses so `SiteSetting.default_locale` changes take effect."
+    }
+   ]
+  },
+  {
+   "caseId": "anonymous-add-configurable-device-limit-grafana-codex",
+   "findings": [
+    {
+     "path": "pkg/services/anonymous/anonimpl/impl.go",
+     "startLine": 144,
+     "endLine": 148,
+     "severity": "high",
+     "category": "security",
+     "description": "Device cached before store succeeds, allowing device-limit bypass on retry \u2014 A device rejected with `ErrDeviceLimitReached` would be granted anonymous access on retry because `tagDeviceUI` caches it via `localCache.SetDefault` before `CreateOrUpdateDevice` succeeds. Populate the cache only after a successful store, or evict it on error."
+    },
+    {
+     "path": "pkg/services/anonymous/anonimpl/anonstore/database.go",
+     "startLine": 109,
+     "endLine": 117,
+     "severity": "high",
+     "category": "bug",
+     "description": "Count check and insert in CreateOrUpdateDevice are not atomic \u2014 Concurrent new devices can both pass the `count < deviceLimit` check in `CreateOrUpdateDevice` and insert, exceeding the limit. Run the count and insert/update in one transaction, or enforce the cap in the database write."
+    },
+    {
+     "path": "pkg/services/anonymous/anonimpl/anonstore/database.go",
+     "startLine": 115,
+     "endLine": 116,
+     "severity": "high",
+     "category": "security",
+     "description": "Anonymous device limit bypassable via omitted or invented device IDs \u2014 Anyone can fill the limit with invented `X-Grafana-Device-Id` values to lock out legitimate users, or omit it so `TagDevice` grants uncounted anonymous access. Route empty `deviceID` requests through the same accounting instead of granting access."
+    },
+    {
+     "path": "pkg/services/anonymous/anonimpl/client.go",
+     "startLine": 44,
+     "endLine": 47,
+     "severity": "medium",
+     "category": "performance",
+     "description": "Synchronous TagDevice blocks anonymous auth on COUNT and INSERT queries \u2014 Every cache-miss anonymous login in `Authenticate` now waits on sequential COUNT and INSERT/UPDATE queries from synchronous `TagDevice`, adding database latency before an identity returns. Try the device update first and run the count only on a miss, sparing known devices the extra round trip."
+    },
+    {
+     "path": "pkg/services/anonymous/anonimpl/anonstore/database.go",
+     "startLine": 90,
+     "endLine": 97,
+     "severity": "medium",
+     "category": "bug",
+     "description": "MySQL unchanged device update misreported as device limit reached \u2014 A legitimate returning device on MySQL with unchanged IP/user-agent can be denied when `RowsAffected` reports 0 for changed rows and is mapped to `ErrDeviceLimitReached`. Check existence (or use found-rows semantics) to distinguish matched-but-unchanged from no matching row before returning `ErrDeviceLimitReached`."
+    },
+    {
+     "path": "packages/grafana-data/src/types/config.ts",
+     "startLine": 200,
+     "endLine": 200,
+     "severity": "medium",
+     "category": "bug",
+     "description": "anonymousDeviceLimit required, breaking GrafanaConfig literals that omit it \u2014 Implementers constructing `GrafanaConfig` now break at compile time when they omit `anonymousDeviceLimit`, even though the backend always sends a number. Make `anonymousDeviceLimit` optional to match the wire format and preserve compatibility for implementers."
+    }
+   ]
+  },
+  {
+   "caseId": "frontend-asset-optimization-grafana-codex",
+   "findings": [
+    {
+     "path": "pkg/api/webassets/webassets.go",
+     "startLine": 41,
+     "endLine": 46,
+     "severity": "high",
+     "category": "bug",
+     "description": "Cached EntryPointAssets pointer shared with callers can be mutated \u2014 Callers mutating the shared `*dtos.EntryPointAssets` via `SetContentDeliveryURL` race with readers and permanently corrupt its CDN-prefixed paths for later requests, since the mutex guards only the pointer. Return a copy with a copied `JSFiles` slice instead of the cached pointer."
+    },
+    {
+     "path": "pkg/api/webassets/webassets.go",
+     "startLine": 48,
+     "endLine": 49,
+     "severity": "medium",
+     "category": "bug",
+     "description": "Missing cache re-check after write lock causes redundant reload overwrite \u2014 A failed redundant reload can evict a valid `entryPointAssetsCache` another request just populated, returning an error instead of cached assets. Re-check `entryPointAssetsCache` after `Lock()` and return it when `cfg.Env != setting.Dev` and it is non-nil."
+    },
+    {
+     "path": "pkg/api/webassets/webassets.go",
+     "startLine": 48,
+     "endLine": 49,
+     "severity": "medium",
+     "category": "performance",
+     "description": "Write lock held during manifest read serializes requests \u2014 Holding the write lock across manifest file I/O and JSON decode serializes all Dev renders and blocks cold-cache `RLock` readers for its duration. Load assets without the lock, with a post-lock re-check, and hold `Lock()` only briefly to store the result."
+    }
+   ]
+  },
+  {
+   "caseId": "plugins-chore-renamed-instrumentation-middleware-to-metrics-middleware-grafana-codex",
+   "findings": [
+    {
+     "path": "pkg/plugins/log/fake.go",
+     "startLine": 46,
+     "endLine": 48,
+     "severity": "medium",
+     "category": "bug",
+     "description": "TestLogger.FromContext returns new logger instead of receiver \u2014 Tests injecting a `TestLogger` see zero `InfoLogs` calls, so assertions on `LoggerMiddleware` logs pass vacuously or fail spuriously. Return `f` from `FromContext` instead of a new logger so the fake captures them."
+    },
+    {
+     "path": "pkg/services/pluginsintegration/clientmiddleware/contextual_logger_middleware.go",
+     "startLine": 39,
+     "endLine": 57,
+     "severity": "medium",
+     "category": "bug",
+     "description": "ContextualLoggerMiddleware panics on nil request \u2014 A nil request crashes instead of returning downstream `errNilRequest`, unlike `LoggerMiddleware` which forwards it. Add the same `req == nil` guard before `instrumentContext` dereferences `req.PluginContext`."
+    }
+   ]
+  },
+  {
+   "caseId": "dual-storage-architecture-grafana-codex",
+   "findings": [
+    {
+     "path": "pkg/apiserver/rest/dualwriter_mode3.go",
+     "startLine": 51,
+     "endLine": 52,
+     "severity": "high",
+     "category": "bug",
+     "description": "Legacy async writes cancelled by request context before timeout \u2014 Request completion or client disconnect cancels the legacy write early, silently losing the safety write. Derive its timeout from `context.WithoutCancel(ctx)` so auth values survive without request cancellation."
+    },
+    {
+     "path": "pkg/apiserver/rest/dualwriter_mode3.go",
+     "startLine": 100,
+     "endLine": 105,
+     "severity": "high",
+     "category": "bug",
+     "description": "Storage NotFound on delete skips legacy deletion, leaving stale object \u2014 A legacy-only object survives deletion and can reappear after rollback to a legacy-reading mode. Treat `IsNotFound` from `Storage.Delete` as non-fatal, record the metric, and still spawn the legacy delete before returning."
+    },
+    {
+     "path": "pkg/apiserver/rest/dualwriter_mode3.go",
+     "startLine": 100,
+     "endLine": 106,
+     "severity": "medium",
+     "category": "performance",
+     "description": "Delete success path uses object name as kind metric label \u2014 Each object name creates a new Prometheus series, risking unbounded cardinality. Pass `options.Kind` instead of `name` on the success path to match the error path."
+    },
+    {
+     "path": "pkg/apiserver/rest/dualwriter_mode3.go",
+     "startLine": 50,
+     "endLine": 56,
+     "severity": "medium",
+     "category": "bug",
+     "description": "Async legacy create races on shared object pointer with caller \u2014 Serializing or mutating the response can race with the legacy goroutine on the shared `obj` pointer. Deep-copy it before launching the goroutine and pass the copy to `Legacy.Create`."
+    },
+    {
+     "path": "pkg/apiserver/rest/dualwriter_mode3.go",
+     "startLine": 50,
+     "endLine": 57,
+     "severity": "medium",
+     "category": "performance",
+     "description": "Legacy writes spawn unbounded untracked goroutines not drained on shutdown \u2014 A legacy outage can accumulate unbounded goroutines and memory with no backpressure. Bound concurrency with a worker pool or semaphore and track in-flight writes so `Destroy` can drain them on shutdown."
+    },
+    {
+     "path": "pkg/apiserver/rest/dualwriter_mode3.go",
+     "startLine": 43,
+     "endLine": 46,
+     "severity": "medium",
+     "category": "bug",
+     "description": "Storage create failures recorded in legacy duration histogram \u2014 Unified-storage errors vanish from `dual_writer_storage_duration_seconds` and corrupt legacy latency and error alerts. Record this branch with `recordStorageDuration` using `startStorage`, matching the success path.\n\n**Also found in:**\n- `pkg/apiserver/rest/dualwriter_mode3.go:127-130`\n- `pkg/apiserver/rest/dualwriter_mode3.go:161-167`"
+    }
+   ]
+  },
+  {
+   "caseId": "unified-storage-performance-optimizations-grafana-codex",
+   "findings": [
+    {
+     "path": "pkg/storage/unified/search/bleve.go",
+     "startLine": 137,
+     "endLine": 139,
+     "severity": "high",
+     "category": "bug",
+     "description": "Concurrent same-key BuildIndex calls race on bleve cache \u2014 Two simultaneous `BuildIndex` calls can open the same bleve directory and overwrite `b.cache[key]` without closing the prior index, so writes to the orphaned index disappear from search. Add per-key singleflight or locking so builders for one `NamespacedResource` share one result."
+    },
+    {
+     "path": "pkg/storage/unified/resource/search.go",
+     "startLine": 215,
+     "endLine": 216,
+     "severity": "high",
+     "category": "bug",
+     "description": "TotalDocs iterates cache map without lock during concurrent writes \u2014 The watch goroutine can write the cache while `TotalDocs` iterates it without `cacheMu`, causing a fatal concurrent map iteration/write panic. Hold a read lock in `TotalDocs` or snapshot the cache under lock first."
+    },
+    {
+     "path": "pkg/storage/unified/resource/server.go",
+     "startLine": 258,
+     "endLine": 262,
+     "severity": "medium",
+     "category": "bug",
+     "description": "NewResourceServer leaks background search goroutine on init error \u2014 If a later `Init` step fails after search starts, `NewResourceServer` returns without `cancel` while the watch goroutine on `context.Background` keeps polling leaked. Call `cancel` on the error path and tie the goroutine to a cancellable context."
+    },
+    {
+     "path": "pkg/server/module_server_test.go",
+     "startLine": 35,
+     "endLine": 38,
+     "severity": "medium",
+     "category": "bug",
+     "description": "Postgres skip removes CI coverage for module server startup \u2014 This leaves module server startup with no CI coverage on Postgres, exactly the eagerly initialized path changed here. Fix the Postgres failure instead of `t.Skip` when `dbType` is `postgres`, or keep a targeted smoke test enabled."
+    }
+   ]
+  },
+  {
+   "caseId": "notification-rule-processing-engine-grafana-codex",
+   "findings": [
+    {
+     "path": "public/app/features/alerting/unified/hooks/useAbilities.ts",
+     "startLine": 324,
+     "endLine": 325,
+     "severity": "high",
+     "category": "bug",
+     "description": "Grafana recording rules lose Pause and Export abilities \u2014 Users cannot pause or export recording rules because `isAlertingRule` excludes them, unlike `grafana.rule` which included them alongside `isPaused` support. Base `Pause` and `ModifyExport` on `Boolean(rule)` instead, keeping `Silence` alerting-only."
+    },
+    {
+     "path": "public/app/features/alerting/unified/hooks/useAbilities.ts",
+     "startLine": 227,
+     "endLine": 228,
+     "severity": "high",
+     "category": "bug",
+     "description": "Federated cloud rules incorrectly editable and deletable \u2014 Users can edit and delete federated rules because `useAllRulerRuleAbilities` hardcodes `isFederated` to false, dropping `immutableRule` suppression derived from `rule.group`. Override `Update`, `Delete`, and `Pause` to `NotSupported` in `useAllAlertRuleAbilities` when `source_tenants` is non-empty."
+    },
+    {
+     "path": "public/app/features/alerting/unified/hooks/useAbilities.ts",
+     "startLine": 317,
+     "endLine": 318,
+     "severity": "medium",
+     "category": "bug",
+     "description": "Skipped prom path incorrectly reports Duplicate as supported \u2014 Cloud rules gain a spurious Duplicate action when the ruler is unavailable because `AlertRuleMenu` ORs this result. Require `rule` to be defined for `duplicateSupported`, matching `Pause`, `Export`, and `Silence`."
+    },
+    {
+     "path": "public/app/features/alerting/unified/rule-list/FilterView.tsx",
+     "startLine": 157,
+     "endLine": 162,
+     "severity": "medium",
+     "category": "bug",
+     "description": "Missing React key on GrafanaRuleListItem in filtered list \u2014 Polling or filter updates can reuse the wrong row DOM state, carrying open menus to a different rule. Add `key={key}` to `GrafanaRuleListItem`, matching the datasource branch."
+    },
+    {
+     "path": "public/app/features/alerting/unified/utils/rules.ts",
+     "startLine": 171,
+     "endLine": 173,
+     "severity": "medium",
+     "category": "bug",
+     "description": "isProvisionedPromRule treats 'none' provenance as provisioned \u2014 Exclude `'none'` and `undefined` explicitly instead of relying on `Boolean(promRule.provenance)`."
+    }
+   ]
+  },
+  {
+   "caseId": "implement-access-token-context-encoding-framework-keycloak",
+   "findings": [
+    {
+     "path": "services/src/main/java/org/keycloak/protocol/oidc/encode/AccessTokenContext.java",
+     "startLine": 69,
+     "endLine": 78,
+     "severity": "medium",
+     "category": "bug",
+     "description": "Constructor validates grantType twice and never validates rawTokenId \u2014 A null `rawTokenId` silently encodes as literal `null` and can collide with other token IDs. Change the duplicated `grantType` check to `requireNonNull` on `rawTokenId`."
+    },
+    {
+     "path": "testsuite/integration-arquillian/tests/base/src/test/java/org/keycloak/testsuite/AssertEvents.java",
+     "startLine": 482,
+     "endLine": 484,
+     "severity": "medium",
+     "category": "bug",
+     "description": "isAccessTokenId rejects tokens with matching grant shortcut \u2014 Every valid token fails validation while a wrong-grant token can pass, undermining the test. Negate the `equals` condition in `isAccessTokenId` so matching shortcuts return true."
+    },
+    {
+     "path": "server-spi-private/src/main/java/org/keycloak/protocol/oidc/grants/OAuth2GrantTypeFactory.java",
+     "startLine": 27,
+     "endLine": 33,
+     "severity": "medium",
+     "category": "bug",
+     "description": "Abstract getShortcut() breaks compatibility for custom grant factories \u2014 Existing custom factories implementing `OAuth2GrantTypeFactory` would fail to compile or throw `AbstractMethodError` at startup. Make `getShortcut()` a default method instead of abstract."
+    },
+    {
+     "path": "server-spi-private/src/main/java/org/keycloak/protocol/oidc/grants/OAuth2GrantType.java",
+     "startLine": 99,
+     "endLine": 103,
+     "severity": "medium",
+     "category": "bug",
+     "description": "Context copy constructor deletion breaks existing callers \u2014 Extensions that copy a `Context` to adjust params before delegating would break without the copy constructor. Restore it, including copying the new `grantType` field."
+    },
+    {
+     "path": "server-spi-private/src/main/java/org/keycloak/protocol/oidc/grants/OAuth2GrantType.java",
+     "startLine": 99,
+     "endLine": 105,
+     "severity": "medium",
+     "category": "bug",
+     "description": "grantType NPEs on null formParams and goes stale after setFormParams \u2014 A null `formParams` crashes construction, and later `setFormParams` calls leave `grantType` stale. Null-guard the constructor read and recompute `grantType` in `setFormParams`."
+    },
+    {
+     "path": "services/src/main/java/org/keycloak/protocol/oidc/encode/DefaultTokenContextEncoderProvider.java",
+     "startLine": 109,
+     "endLine": 112,
+     "severity": "medium",
+     "category": "bug",
+     "description": "encodeTokenId throws for unregistered grant types, breaking token issuance \u2014 Token issuance now fails with `IllegalStateException` for custom or unregistered grants instead of always succeeding. Fall back to the `UNKNOWN` shortcut in `encodeTokenId` instead of throwing."
+    },
+    {
+     "path": "services/src/main/java/org/keycloak/protocol/oidc/encode/DefaultTokenContextEncoderProviderFactory.java",
+     "startLine": 70,
+     "endLine": 77,
+     "severity": "medium",
+     "category": "bug",
+     "description": "postInit stores null or invalid-length grant shortcuts unchecked \u2014 A custom factory returning a null shortcut makes `postInit` throw and abort startup, while a non-2-character shortcut silently breaks encoding. Validate each shortcut is non-null and exactly 2 characters in `postInit`."
+    },
+    {
+     "path": "services/src/main/java/org/keycloak/protocol/oidc/encode/DefaultTokenContextEncoderProvider.java",
+     "startLine": 74,
+     "endLine": 81,
+     "severity": "medium",
+     "category": "bug",
+     "description": "Decoder rejects token ids with grant shortcuts longer than 2 chars \u2014 Tokens from a grant with a longer shortcut encode successfully but can never be decoded because the decoder hardcodes a 6-character prefix and throws `IllegalArgumentException`. Align the shortcut-length contract across the `OAuth2GrantTypeFactory` javadoc, validation, and decoder."
+    },
+    {
+     "path": "services/src/main/java/org/keycloak/protocol/oidc/TokenManager.java",
+     "startLine": 1052,
+     "endLine": 1054,
+     "severity": "medium",
+     "category": "bug",
+     "description": "initToken NPE when session context client is null \u2014 Programmatic token creation without a client in the session context now NPEs in `getShouldUseLightweightToken`, where it previously succeeded when no mappers ran. Null-guard the `getClient()` lookup in `initToken` or derive the flag from the `clientSessionCtx` client."
+    },
+    {
+     "path": "services/src/main/java/org/keycloak/protocol/oidc/encode/DefaultTokenContextEncoderProviderFactory.java",
+     "startLine": 121,
+     "endLine": 135,
+     "severity": "medium",
+     "category": "performance",
+     "description": "Repeated unknown grant shortcuts repeatedly rescan all grant factories \u2014 Repeated unknown or crafted token IDs force a full scan of all `OAuth2GrantType` factories on every `getGrantTypeByShortcut` cache miss on the token-validation path. Cache misses or reject unknown shortcuts against the known set before scanning factories."
+    },
+    {
+     "path": "services/src/main/java/org/keycloak/protocol/oidc/tokenexchange/StandardTokenExchangeProvider.java",
+     "startLine": 236,
+     "endLine": 240,
+     "severity": "medium",
+     "category": "bug",
+     "description": "Token-exchange variants omit GRANT_TYPE attribute when issuing tokens \u2014 Tokens from exchange variants other than `exchangeClientToOIDCClient` encode as `na` UNKNOWN instead of `te`, giving consumers decoding the token ID the wrong grant context. Set `Constants.GRANT_TYPE` in `AbstractTokenExchangeProvider` before any `generateAccessToken()` call to cover all variants in `StandardTokenExchangeProvider`."
+    }
+   ]
+  },
+  {
+   "caseId": "fix-concurrent-group-access-to-prevent-nullpointerexception-keycloak",
+   "findings": [
+    {
+     "path": "model/infinispan/src/main/java/org/keycloak/models/cache/infinispan/GroupAdapter.java",
+     "startLine": 272,
+     "endLine": 275,
+     "severity": "medium",
+     "category": "bug",
+     "description": "getSubGroupsCount throws on concurrently deleted invalidated group \u2014 Callers still crash with `IllegalStateException` for an invalidated group deleted concurrently, instead of getting a graceful null. Also guard `isUpdated()`, or make it handle a null `modelSupplier.get()` result without throwing."
+    },
+    {
+     "path": "model/infinispan/src/main/java/org/keycloak/models/cache/infinispan/GroupAdapter.java",
+     "startLine": 274,
+     "endLine": 275,
+     "severity": "medium",
+     "category": "bug",
+     "description": "getSubGroupsStream overloads null-dereference deleted group model \u2014 Listing subgroups of a concurrently deleted group still throws `NullPointerException` instead of returning empty. Apply the same null guard on `modelSupplier.get()` to all `getSubGroupsStream` overloads, returning an empty stream."
+    },
+    {
+     "path": "tests/base/src/test/java/org/keycloak/tests/admin/group/GroupTest.java",
+     "startLine": 139,
+     "endLine": 157,
+     "severity": "medium",
+     "category": "bug",
+     "description": "Reader thread not joined before asserting caught exceptions \u2014 The assertion on `caughtExceptions` can pass before the reader records failures, and a failed delete can leak a non-terminating thread into later tests. Store the reader thread, set `deletedAll` in a `finally` block, and `join()` it before asserting."
+    },
+    {
+     "path": "tests/base/src/test/java/org/keycloak/tests/admin/group/GroupTest.java",
+     "startLine": 140,
+     "endLine": 143,
+     "severity": "medium",
+     "category": "performance",
+     "description": "Reader loop hammers server with unbounded brief-group requests and no pause \u2014 The tight polling loop can starve concurrent deletes and make the test slow or flaky under load. Add a pause or backoff and bound the page size passed to `groups(...)`, instead of `Integer.MAX_VALUE`."
+    }
+   ]
+  },
+  {
+   "caseId": "add-html-sanitizer-for-translated-message-resources-keycloak",
+   "findings": [
+    {
+     "path": "misc/theme-verifier/src/main/java/org/keycloak/themeverifier/VerifyMessageProperties.java",
+     "startLine": 102,
+     "endLine": 111,
+     "severity": "medium",
+     "category": "bug",
+     "description": "Overlapping prefix/suffix makes diff substring throw out of bounds \u2014 `StringIndexOutOfBoundsException` from `value.substring(start, value.length() - end)` hides the illegal-HTML report when prefix and suffix overlap. Cap `end` so `start + end` never exceeds the shorter length."
+    },
+    {
+     "path": "misc/theme-verifier/src/main/java/org/keycloak/themeverifier/VerifyMessageProperties.java",
+     "startLine": 74,
+     "endLine": 80,
+     "severity": "medium",
+     "category": "bug",
+     "description": "Missing English bundle aborts verification instead of reporting error \u2014 An unreadable `englishFile` throws `RuntimeException`, aborting all verification and losing other keys' results instead of reporting one collected error. Catch the `IOException`, record a message, and fall back to an empty bundle so checking continues."
+    },
+    {
+     "path": "misc/theme-verifier/src/main/java/org/keycloak/themeverifier/VerifyMessageProperties.java",
+     "startLine": 153,
+     "endLine": 159,
+     "severity": "medium",
+     "category": "bug",
+     "description": "Anchor validation rejects reordered legitimate translations \u2014 Reordering a link for grammar makes exact `matcher.group()` versus `englishMatcher.group()` equality flag a legitimate translation as tampered, leaving anchors to also fail as illegal HTML. Compare normalized `href`/`target` anchors as a multiset and strip matches by position, not sequence order."
+    },
+    {
+     "path": "js/apps/account-ui/maven-resources/theme/keycloak.v3/account/messages/messages_en.properties",
+     "startLine": 188,
+     "endLine": 188,
+     "severity": "medium",
+     "category": "bug",
+     "description": "i18next placeholder broken by MessageFormat syntax in account bundle \u2014 Because account-ui `i18next` sets only `escapeValue:false` and defaults to `{{ }}`, users see literal `{0}` text instead of values. Restore `{{0}}`/`{{1}}`/`{{2}}` here and in admin-ui `messages_en.properties`, reserving `MessageFormat` choice syntax for Java-served bundles."
+    }
+   ]
+  },
+  {
+   "caseId": "add-client-resource-type-and-scopes-to-authorization-schema-keycloak",
+   "findings": [
+    {
+     "path": "services/src/main/java/org/keycloak/services/resources/admin/permissions/AdminPermissions.java",
+     "startLine": 77,
+     "endLine": 91,
+     "severity": "high",
+     "category": "bug",
+     "description": "Client deletion throws or orphans permissions with authz V2 enabled \u2014 With V2, `management()` returns `MgmtPermissionsV2` whose `setPermissionsEnabled` always throws `UnsupportedOperationException`, so client deletion fails mid-transaction or leaves orphan permissions still evaluated. Make the removal listener V2-aware in `AdminPermissions`, implementing cleanup or explicitly skipping it instead of calling the throwing method."
+    },
+    {
+     "path": "server-spi-private/src/main/java/org/keycloak/authorization/AdminPermissionsSchema.java",
+     "startLine": 63,
+     "endLine": 68,
+     "severity": "high",
+     "category": "bug",
+     "description": "Existing admin-permissions realms miss Clients resource and new scopes \u2014 Per-client grants fail with 'No scopes found' and `ClientPermissionsV2.hasPermission` dereferences null because `init()` returns early and never backfills `Clients`, `configure`, `map-roles-client-scope`, or `map-roles-composite`. Backfill missing scopes and the `Clients` type resource in `init()` for pre-existing admin-permissions clients."
+    },
+    {
+     "path": "services/src/main/java/org/keycloak/services/resources/admin/permissions/ClientPermissionsV2.java",
+     "startLine": 147,
+     "endLine": 150,
+     "severity": "high",
+     "category": "bug",
+     "description": "canExchangeTo throws UnsupportedOperationException in V2 \u2014 Implement `canExchangeTo` against the Clients resources using the retained evaluation-context helper instead of throwing."
+    },
+    {
+     "path": "services/src/main/java/org/keycloak/services/resources/admin/permissions/ClientPermissionsV2.java",
+     "startLine": 214,
+     "endLine": 222,
+     "severity": "high",
+     "category": "bug",
+     "description": "Global client permission ignored when per-client resource exists \u2014 A globally granted admin passes `canManage()` but fails `canManage(client)` and `canView(client)` once a per-client resource exists, because fallback runs only when lookup is null. Evaluate the `Clients` type resource alongside the per-client resource and union granted scopes rather than falling back only on null."
+    },
+    {
+     "path": "services/src/main/java/org/keycloak/services/resources/admin/permissions/ClientPermissionsV2.java",
+     "startLine": 85,
+     "endLine": 88,
+     "severity": "high",
+     "category": "bug",
+     "description": "canView() rejects MANAGE-only all-clients holders \u2014 A `MANAGE`-only holder passes `canManageClientScopes()` but fails `canViewClientScopes()`, `canListClientScopes()`, and `requireView()` because `canView()` checks only `VIEW`, unlike `canView(ClientScopeModel)`. Add `MANAGE` to the global `canView()` check so manage implies view as in `UserPermissionsV2`."
+    },
+    {
+     "path": "services/src/main/java/org/keycloak/services/resources/admin/permissions/ClientPermissionsV2.java",
+     "startLine": 138,
+     "endLine": 142,
+     "severity": "medium",
+     "category": "bug",
+     "description": "getClientsWithPermission misses per-client grants, includes Clients \u2014 Per-client grants yield empty results or bogus `Clients` because resources from `AdminPermissionsSchema.getOrCreateResource` never get the type `getClientsWithPermission` queries via `findByType(CLIENTS_RESOURCE_TYPE)`. Set that type on creation and skip the type resource in `getClientsWithPermission` when adding `resource.getName()`."
+    }
+   ]
+  },
+  {
+   "caseId": "fixing-re-authentication-with-passkeys-keycloak",
+   "findings": [
+    {
+     "path": "services/src/main/java/org/keycloak/authentication/authenticators/browser/PasswordForm.java",
+     "startLine": 51,
+     "endLine": 57,
+     "severity": "high",
+     "category": "bug",
+     "description": "Passkey conditional UI broken in base-derived login themes \u2014 Users on base-derived themes get no passkey prompt on the password step because `login-password.ftl` never imports or invokes `passkeys.conditionalUIData`. Add that import and macro to the base template, or drop the setup in `PasswordForm` if base themes are unsupported."
+    },
+    {
+     "path": "services/src/main/java/org/keycloak/authentication/authenticators/browser/WebAuthnConditionalUIAuthenticator.java",
+     "startLine": 53,
+     "endLine": 56,
+     "severity": "high",
+     "category": "bug",
+     "description": "Error page enables conditional UI without passkey data \u2014 After a failed passkey attempt, `passkeys.ftl` fails on missing attributes because `createErrorResponse` enables conditional UI even when `fillContextForm` returns `null` without populating them. Guard it with `configuredFor`, honor the `null`, and set `ENABLE_WEBAUTHN_CONDITIONAL_UI` only when data was populated."
+    },
+    {
+     "path": "services/src/main/java/org/keycloak/authentication/authenticators/browser/PasswordForm.java",
+     "startLine": 61,
+     "endLine": 65,
+     "severity": "medium",
+     "category": "bug",
+     "description": "configuredFor uses ambient session realm for passkeys, not supplied realm \u2014 Outside an established browser-flow context, `configuredFor` can dereference a null realm or use the wrong realm's policy because `isConditionalPasskeysEnabled(user)` reads the ambient session realm, not the supplied `realm`. Evaluate the policy from the passed `session`/`realm` and guard against a missing realm."
+    }
+   ]
+  },
+  {
+   "caseId": "add-caching-support-for-identityproviderstorageprovider-getforlogin-operations-keycloak",
+   "findings": [
+    {
+     "path": "model/infinispan/src/main/java/org/keycloak/models/cache/infinispan/idp/InfinispanIdentityProviderStorageProvider.java",
+     "startLine": 214,
+     "endLine": 219,
+     "severity": "high",
+     "category": "security",
+     "description": "getForLogin ignores organization invalidation and serves stale IdPs \u2014 A stale cached login entry can expose a private organization IdP on the login page after linking or unlinking it. Check `isInvalid(organizationId)` in `getForLogin`, as `getByOrganization` does, or register login-cache invalidation from `addIdentityProvider` and `removeIdentityProvider` in `InfinispanOrganizationProvider`."
+    },
+    {
+     "path": "server-spi/src/main/java/org/keycloak/models/IdentityProviderStorageProvider.java",
+     "startLine": 252,
+     "endLine": 255,
+     "severity": "high",
+     "category": "bug",
+     "description": "Login predicate NPEs when IdentityProvider config is null \u2014 A null config now throws `NullPointerException`, aborting otherwise valid `create`, `update`, and `remove` calls that test `getLoginPredicate`. Make the `BROKER_PUBLIC` lookup on `getConfig()` null-safe, treating null as non-public when `organizationId` is set."
+    },
+    {
+     "path": "model/infinispan/src/main/java/org/keycloak/models/cache/infinispan/idp/InfinispanIdentityProviderStorageProvider.java",
+     "startLine": 403,
+     "endLine": 412,
+     "severity": "medium",
+     "category": "bug",
+     "description": "Update login-cache invalidation skipped when IdP organization is disabled \u2014 With the organization disabled, the org-aware `isEnabled()` on the wrapper from `getById` makes `registerIDPLoginInvalidationOnUpdate` skip invalidation, leaving stale login-cache membership after re-enabling. Compare the raw enabled flag for both `original` and `updated` in `registerIDPLoginInvalidationOnUpdate` by unwrapping via the delegate model."
+    }
+   ]
+  },
+  {
+   "caseId": "replays-self-serve-bulk-delete-system-sentry",
+   "findings": [
+    {
+     "path": "static/app/views/dashboards/widgetCard/chart.tsx",
+     "startLine": 164,
+     "endLine": 175,
+     "severity": "high",
+     "category": "bug",
+     "description": "Table widget visualization discards result data when feature flag enabled \u2014 Enabling `use-table-widget-visualization` makes dashboard table widgets blank because `TableWidgetVisualization` receives empty `columns`, `data`, and `meta.fields` instead of `result.data` and `result.meta`. Pass the real data, meta, and columns derived from `result.meta`."
+    },
+    {
+     "path": "src/sentry/integrations/source_code_management/commit_context.py",
+     "startLine": 599,
+     "endLine": 606,
+     "severity": "high",
+     "category": "bug",
+     "description": "Merged-PR template helpers defined on wrong class causing AttributeError \u2014 Merged-PR comments never post because `get_merged_pr_single_issue_template` calls `PRCommentWorkflow._truncate_title`, but those helpers live on `CommitContextIntegration`, so the workflow raises `AttributeError`. Move the helpers onto `PRCommentWorkflow` or call them on the integration instance."
+    },
+    {
+     "path": "src/sentry/replays/endpoints/project_replay_summarize_breadcrumbs.py",
+     "startLine": 104,
+     "endLine": 120,
+     "severity": "medium",
+     "category": "bug",
+     "description": "Zip of error_ids with nodestore values misaligns error ids and titles \u2014 When `get_multi` omits, deduplicates, or reorders results, zipping `error_ids` with `events.values()` attaches the wrong title and message to an error ID in the AI summary. Iterate `events.items()` or look up `events[node_id]` per error ID instead of relying on positional alignment."
+    },
+    {
+     "path": "src/sentry/issues/endpoints/browser_reporting_collector.py",
+     "startLine": 50,
+     "endLine": 60,
+     "severity": "medium",
+     "category": "bug",
+     "description": "Zero values bypass age/timestamp mutual-exclusion validation \u2014 A report with both fields passes when `age` or `timestamp` is zero, because `validate_timestamp` and `validate_age` check truthiness via `initial_data.get` and miss zero values. Use membership tests on `initial_data` so present-but-zero fields are still rejected."
+    },
+    {
+     "path": "src/sentry/replays/endpoints/project_replay_summarize_breadcrumbs.py",
+     "startLine": 67,
+     "endLine": 94,
+     "severity": "medium",
+     "category": "performance",
+     "description": "Snuba query runs even when error context is disabled \u2014 Requests with `enable_error_context=false` still pay the full Snuba query cost because `query_replay_instance` and `process_raw_response` run before the `disable_error_fetching` check. Check `disable_error_fetching` first and skip the Snuba fetch when error context is disabled."
+    },
+    {
+     "path": "src/sentry/issues/endpoints/browser_reporting_collector.py",
+     "startLine": 106,
+     "endLine": 123,
+     "severity": "medium",
+     "category": "performance",
+     "description": "Unbounded client-supplied report array drives unbounded validation work \u2014 One oversized unauthenticated payload forces CPU and memory proportional to attacker-controlled `raw_data`, validating every report into unbounded `validated_reports` with no cap. Reject oversized batches by length before validation begins."
+    },
+    {
+     "path": "static/app/views/explore/hooks/useTraceItemAttributeKeys.tsx",
+     "startLine": 39,
+     "endLine": 42,
+     "severity": "medium",
+     "category": "bug",
+     "description": "Trace item attribute keys query key omits organization slug \u2014 Switching organizations can serve the previous organization's cached keys because the query key omits `organization.slug` even though `useGetTraceItemAttributeKeys` fetches per-organization attributes. Include `organization.slug` in the query key and its dependencies."
+    }
+   ]
+  },
+  {
+   "caseId": "span-buffer-multiprocess-enhancement-with-health-monitoring-sentry",
+   "findings": [
+    {
+     "path": "src/sentry/spans/consumers/process/flusher.py",
+     "startLine": 337,
+     "endLine": 347,
+     "severity": "medium",
+     "category": "bug",
+     "description": "Join timeout leaves later flusher processes unterminated \u2014 Later processes stay alive as orphans after `deadline` passes, so `join(timeout)` cannot reliably stop flushers. Terminate every remaining `process` before continuing instead of breaking."
+    },
+    {
+     "path": "src/sentry/spans/consumers/process/flusher.py",
+     "startLine": 60,
+     "endLine": 66,
+     "severity": "medium",
+     "category": "bug",
+     "description": "Negative flusher process count causes KeyError \u2014 An invalid `--flusher-processes` value crashes the first shard assignment with an opaque `KeyError` instead of a clear configuration error. Validate `num_processes` is at least 1 and raise `ValueError` otherwise."
+    },
+    {
+     "path": "src/sentry/spans/consumers/process/flusher.py",
+     "startLine": 299,
+     "endLine": 304,
+     "severity": "medium",
+     "category": "performance",
+     "description": "submit() repeats cluster-wide Redis INFO for every buffer \u2014 Every message pays the Redis cluster `INFO` fan-out once per buffer, multiplying latency for an unchanged summed ratio. Call `get_memory_info()` once in `submit()` and reuse it for the hard-backpressure check."
+    },
+    {
+     "path": "src/sentry/spans/consumers/process/flusher.py",
+     "startLine": 51,
+     "endLine": 51,
+     "severity": "medium",
+     "category": "performance",
+     "description": "Default flusher spawns one process per assigned shard \u2014 Memory and CPU grow linearly with partition count at startup because each spawned process carries its own Kafka producer. Default `max_processes` to a bounded count such as `multiprocessing.cpu_count()` instead of `len(buffer.assigned_shards)`."
+    },
+    {
+     "path": "src/sentry/spans/consumers/process/flusher.py",
+     "startLine": 144,
+     "endLine": 146,
+     "severity": "medium",
+     "category": "performance",
+     "description": "Joined shard tag creates unbounded metric cardinality \u2014 Every rebalance creates a new ever-longer `sentry_spans_buffer_shards` value, driving unbounded time-series cardinality and cost. Use a stable single-shard or `multi` value for `shard_tag` instead of joining all shards."
+    },
+    {
+     "path": "src/sentry/spans/consumers/process/flusher.py",
+     "startLine": 47,
+     "endLine": 48,
+     "severity": "medium",
+     "category": "bug",
+     "description": "max_processes inserted before produce_to_pipe breaks positional callers \u2014 Existing positional `SpanFlusher` callers bind their callable to `max_processes` and crash in `min(self.max_processes, ...)`. Move `max_processes` after `produce_to_pipe` to preserve that positional contract.\n\n**Also found in:**\n- `src/sentry/spans/consumers/process/factory.py:41-42`"
+    }
+   ]
+  },
+  {
+   "caseId": "feat-ecosystem-implement-cross-system-issue-synchronization-sentry",
+   "findings": [
+    {
+     "path": "src/sentry/integrations/services/assignment_source.py",
+     "startLine": 31,
+     "endLine": 35,
+     "severity": "high",
+     "category": "bug",
+     "description": "`from_dict` silently returns None on malformed source, allowing sync loop \u2014 A malformed source will silently re-enable outbound sync and restore the assignment loop this PR breaks. Log the `TypeError`/`ValueError` in `AssignmentSource.from_dict` and fail closed instead of returning `None`."
+    },
+    {
+     "path": "src/sentry/integrations/services/assignment_source.py",
+     "startLine": 18,
+     "endLine": 18,
+     "severity": "medium",
+     "category": "bug",
+     "description": "AssignmentSource shares import-time queued timestamp across instances \u2014 Every instance inherits the same stale import time instead of its creation time, so ordering and age checks on `queued` will be wrong. Use `field(default_factory=timezone.now)` for `queued` so each `AssignmentSource` gets a fresh timestamp."
+    },
+    {
+     "path": "src/sentry/integrations/utils/sync.py",
+     "startLine": 141,
+     "endLine": 143,
+     "severity": "medium",
+     "category": "bug",
+     "description": "AssignmentSource queued datetime becomes string after Celery serialization \u2014 Consumers expecting a `datetime` will get a string after Celery serialization, breaking later logic on `queued`. Serialize `queued` to ISO format in `AssignmentSource.to_dict` and parse it in `AssignmentSource.from_dict`, or drop the field."
+    },
+    {
+     "path": "src/sentry/integrations/mixins/issues.py",
+     "startLine": 411,
+     "endLine": 418,
+     "severity": "medium",
+     "category": "bug",
+     "description": "sync_status_outbound declares unused assignment_source parameter \u2014 A caller following the new `sync_status_outbound` signature will crash `ExampleIntegration.sync_status_outbound` with `TypeError`, since it accepts neither `assignment_source` nor `**kwargs`. Thread `assignment_source` through the status outbound task and implementations, or remove it from the abstract method."
+    }
+   ]
+  },
+  {
+   "caseId": "github-oauth-security-enhancement-sentry",
+   "findings": [
+    {
+     "path": "src/sentry/integrations/github/integration.py",
+     "startLine": 481,
+     "endLine": 482,
+     "severity": "medium",
+     "category": "security",
+     "description": "Authenticated-user check skipped when Integration row is missing \u2014 An attacker who guesses an enumerable `installation_id` can race the webhook and link a victim's installation to their organization. Fail closed in the `Integration.DoesNotExist` branch instead of calling `pipeline.next_step()` unchecked."
+    },
+    {
+     "path": "src/sentry/integrations/github/integration.py",
+     "startLine": 501,
+     "endLine": 504,
+     "severity": "medium",
+     "category": "bug",
+     "description": "Unguarded sender metadata subscript can raise KeyError on reinstall \u2014 Reinstalling a pipeline-created integration without `sender` metadata raises an unhandled `KeyError` and a 500; see `test_basic_flow` metadata. Guard `integration.metadata['sender']['login']` with `.get()` chaining and return `error()` when sender login is absent."
+    },
+    {
+     "path": "src/sentry/integrations/github/integration.py",
+     "startLine": 434,
+     "endLine": 436,
+     "severity": "medium",
+     "category": "bug",
+     "description": "get_user_info API errors propagate as unhandled 500 \u2014 Wrap it in `try/except` and return `error()` on failure."
+    },
+    {
+     "path": "src/sentry/integrations/github/integration.py",
+     "startLine": 423,
+     "endLine": 429,
+     "severity": "medium",
+     "category": "bug",
+     "description": "Unhandled exception from safe_urlopen aborts GitHub OAuth pipeline \u2014 A network or HTTP failure from `safe_urlopen()` aborts the pipeline with a 500 instead of reaching the error template. Move it inside the `try` block guarding `safe_urlread()` so failures fall through to the missing-token error path."
+    },
+    {
+     "path": "src/sentry/integrations/github/integration.py",
+     "startLine": 434,
+     "endLine": 436,
+     "severity": "medium",
+     "category": "performance",
+     "description": "get_user_info lacks timeout and can block the setup request \u2014 A stalled GitHub response blocks the setup web worker indefinitely because `get_user_info()` passes no timeout to `session.get`. Pass an explicit timeout so the request fails over to the `error()` template."
+    },
+    {
+     "path": "src/sentry/integrations/github/integration.py",
+     "startLine": 404,
+     "endLine": 420,
+     "severity": "medium",
+     "category": "bug",
+     "description": "Token exchange missing redirect_uri and grant_type \u2014 GitHub can reject legitimate callbacks without a matching `redirect_uri`, leaving no `access_token` and failing every installation; see `OAuth2CallbackView.get_token_params`. Repeat the same `redirect_uri` and add `grant_type=authorization_code` to the token-exchange `data`."
+    },
+    {
+     "path": "src/sentry/integrations/github/integration.py",
+     "startLine": 401,
+     "endLine": 412,
+     "severity": "medium",
+     "category": "security",
+     "description": "Predictable pipeline signature used as OAuth state \u2014 Anyone can compute the constant `pipeline.signature` and forge a callback with an attacker `code` into another user's pipeline session. Bind a `secrets.token_hex()` value via `pipeline.bind_state()` and compare the callback `state` against it."
+    },
+    {
+     "path": "src/sentry/integrations/github/integration.py",
+     "startLine": 397,
+     "endLine": 399,
+     "severity": "medium",
+     "category": "security",
+     "description": "Predictable OAuth state allows installation_id poisoning before validation \u2014 A crafted link can poison `installation_id` in an in-progress pipeline before `state` validation, so the next legitimate callback consumes an attacker-chosen value. Bind `installation_id` only after validation and use a per-request unguessable `state`."
+    }
+   ]
+  },
+  {
+   "caseId": "feat-workflow-engine-add-in-hook-for-producing-occurrences-from-the-stateful-det-sentry",
+   "findings": [
+    {
+     "path": "src/sentry/incidents/grouptype.py",
+     "startLine": 11,
+     "endLine": 12,
+     "severity": "high",
+     "category": "bug",
+     "description": "MetricAlertDetectorHandler is abstract and cannot be instantiated \u2014 Any `metric_alert_fire` detector raises `TypeError` in `process_detectors` and aborts the batch when `Detector.detector_handler` instantiates `MetricAlertDetectorHandler` without the `StatefulDetectorHandler` abstract methods. Implement those abstract methods, or keep `MetricAlertDetectorHandler` as a plain `DetectorHandler` with `evaluate` returning `{}`."
+    }
+   ]
+  },
+  {
+   "caseId": "ref-crons-reorganize-incident-creation-issue-occurrence-logic-sentry",
+   "findings": []
+  }
+ ]
+}
