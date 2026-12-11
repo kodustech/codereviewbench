@@ -12,7 +12,7 @@ What the site measures since 2026-11-07, and what changed from v1 (the runs of A
 
 | | v1 | v3 |
 |---|---|---|
-| Ground truth | Martian goldens: 95 human-reported bugs | Gold v7: the real problems in each PR labelled by Kodus (Opus plus a second reviewer, debated where they disagreed), including real bugs first raised by the benchmarked models. A bug counts when the upstream project fixed it, when its code was later removed, or when running the code reproduced it: 236 valid true positives |
+| Ground truth | Martian goldens: 95 human-reported bugs | Gold v8: the real problems in each PR labelled by Kodus (Opus plus a second reviewer, debated where they disagreed), including real bugs first raised by the benchmarked models. A bug counts when the upstream project fixed it, when its code was later removed, or when running the code reproduced it: 236 valid true positives |
 | Judge | Claude Haiku 4.5 | Claude Opus 5.5 |
 | Match rule | finding describes the same issue as a golden | same problem at the same place; each valid TP counts once, a second comment on it is a false positive |
 | Review modes | one | two per model: **balanced** (one generalist agent) and **heavy** (generalist + 9 specialist lens agents in parallel, then the same verify/dedup steps) |
@@ -22,7 +22,7 @@ What the site measures since 2026-11-07, and what changed from v1 (the runs of A
 
 ## Metrics
 
-- **Recall** = valid TPs found / 236.
+- **Recall** = valid TPs found / 238.
 - **Precision** = published comments matching a valid TP / all published comments.
 - **F1** = harmonic mean of P and R.
 - **F2** = F-score with beta = 2 (popularized for code review by Martian's benchmark). A missed bug costs more than a comment you dismiss.

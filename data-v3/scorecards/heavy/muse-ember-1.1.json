@@ -1,5 +1,5 @@
 {
- "benchmarkVersion": "light-30-gold-v7",
+ "benchmarkVersion": "light-30-gold-v8",
  "run": {
   "harness": {
    "name": "kodus",
@@ -23,20 +23,20 @@
  },
  "judge": {
   "model": "claude-opus-5-5",
-  "gold": "gold-v7",
+  "gold": "gold-v8",
   "rule": "same problem at the same place; each valid TP once; everything else FP"
  },
  "aggregate": {
   "cases": 30,
   "casesScored": 30,
-  "recallMicro": 0.5169491525423728,
-  "precisionMicro": 0.47104247104247104,
-  "f1Micro": 0.49292929292929294,
-  "f2Micro": 0.5070656691604323,
-  "recallMacro": 0.5604646166049675,
-  "precisionMacro": 0.4213766963259864,
-  "goldensTotal": 236,
-  "goldensMatched": 122,
+  "recallMicro": 0.5210084033613446,
+  "precisionMicro": 0.47876447876447875,
+  "f1Micro": 0.4989939637826961,
+  "f2Micro": 0.5119735755573906,
+  "recallMacro": 0.5632044909822688,
+  "precisionMacro": 0.42581765766349955,
+  "goldensTotal": 238,
+  "goldensMatched": 124,
   "comments": 259,
   "usage": {
    "inputTokens": 42858466,
@@ -294,13 +294,13 @@
    "caseId": "oauth-credential-sync-and-app-integration-enhancements-cal-com",
    "status": "scored",
    "metrics": {
-    "recall": 0.631578947368421,
-    "precision": 0.5454545454545454,
-    "matched": 12,
-    "goldens": 19,
+    "recall": 0.65,
+    "precision": 0.5909090909090909,
+    "matched": 13,
+    "goldens": 20,
     "findings": 22,
-    "tpFindings": 12,
-    "fpFindings": 10,
+    "tpFindings": 13,
+    "fpFindings": 9,
     "matchedGoldens": [
      {
       "issueId": "oauth-credential-sync-and-app-integration-enhancements-cal-com#03",
@@ -361,6 +361,11 @@
       "issueId": "oauth-credential-sync-and-app-integration-enhancements-cal-com#v4-N2",
       "text": "The webhook updates the first credential matching userId+appId, but a user can have several credentials for the same app and the payload carries no credential identifier, so the wrong account's key can be overwritten while the intended one stays stale.",
       "severity": "high"
+     },
+     {
+      "issueId": "oauth-credential-sync-and-app-integration-enhancements-cal-com#ember-01",
+      "text": "In credential-sync mode, Lark calendar refresh passes the flat sync-endpoint token response to handleLarkError, which requires Lark's {code:0, data} envelope, so every synced Lark refresh throws and the calendar stops working.",
+      "severity": "medium"
      }
     ],
     "missedGoldens": [
@@ -471,13 +476,13 @@
    "caseId": "feat-2fa-backup-codes-cal-com",
    "status": "scored",
    "metrics": {
-    "recall": 0.5,
-    "precision": 0.3333333333333333,
-    "matched": 4,
-    "goldens": 8,
+    "recall": 0.5555555555555556,
+    "precision": 0.4166666666666667,
+    "matched": 5,
+    "goldens": 9,
     "findings": 12,
-    "tpFindings": 4,
-    "fpFindings": 8,
+    "tpFindings": 5,
+    "fpFindings": 7,
     "matchedGoldens": [
      {
       "issueId": "feat-2fa-backup-codes-cal-com#01",
@@ -498,6 +503,11 @@
       "issueId": "feat-2fa-backup-codes-cal-com#07",
       "text": "Backup-code consumption is a non-atomic read-modify-write, so concurrent logins can accept the same backup code more than once or overwrite each other's removal.",
       "severity": "high"
+     },
+     {
+      "issueId": "feat-2fa-backup-codes-cal-com#ember-01",
+      "text": "The external-IdP TOTP login footer (ExternalTotpFooter) has no lost-access option, so users sent to 2FA after Google/SAML sign-in cannot reach the backup-code input and are locked out if they lose their authenticator.",
+      "severity": "medium"
      }
     ],
     "missedGoldens": [
