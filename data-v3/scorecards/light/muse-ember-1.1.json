@@ -1,5 +1,5 @@
 {
- "benchmarkVersion": "light-30-gold-v7",
+ "benchmarkVersion": "light-30-gold-v8",
  "run": {
   "harness": {
    "name": "kodus",
@@ -23,20 +23,20 @@
  },
  "judge": {
   "model": "claude-opus-5-5",
-  "gold": "gold-v7",
+  "gold": "gold-v8",
   "rule": "same problem at the same place; each valid TP once; everything else FP"
  },
  "aggregate": {
   "cases": 30,
   "casesScored": 30,
-  "recallMicro": 0.4322033898305085,
-  "precisionMicro": 0.5573770491803278,
-  "f1Micro": 0.48687350835322196,
-  "f2Micro": 0.4525288376220053,
-  "recallMacro": 0.4687593757769196,
-  "precisionMacro": 0.5305496091210377,
-  "goldensTotal": 236,
-  "goldensMatched": 102,
+  "recallMicro": 0.4327731092436975,
+  "precisionMicro": 0.5628415300546448,
+  "f1Micro": 0.48931116389548696,
+  "f2Micro": 0.45374449339207046,
+  "recallMacro": 0.4707736707736708,
+  "precisionMacro": 0.5345178630892916,
+  "goldensTotal": 238,
+  "goldensMatched": 103,
   "comments": 183,
   "usage": {
    "inputTokens": 21409456,
@@ -294,10 +294,10 @@
    "caseId": "oauth-credential-sync-and-app-integration-enhancements-cal-com",
    "status": "scored",
    "metrics": {
-    "recall": 0.5789473684210527,
+    "recall": 0.55,
     "precision": 0.8461538461538461,
     "matched": 11,
-    "goldens": 19,
+    "goldens": 20,
     "findings": 13,
     "tpFindings": 11,
     "fpFindings": 2,
@@ -398,6 +398,11 @@
       "issueId": "oauth-credential-sync-and-app-integration-enhancements-cal-com#v4-N12",
       "text": "For MS Teams, a sync-endpoint response without expires_in makes the existing fallback set expiry_date to now and replace the stored key with only access_token/expiry_date, so every Teams call triggers another refresh and credential write and the refresh_token is lost.",
       "severity": "medium"
+     },
+     {
+      "issueId": "oauth-credential-sync-and-app-integration-enhancements-cal-com#ember-01",
+      "text": "In credential-sync mode, Lark calendar refresh passes the flat sync-endpoint token response to handleLarkError, which requires Lark's {code:0, data} envelope, so every synced Lark refresh throws and the calendar stops working.",
+      "severity": "medium"
      }
     ]
    },
@@ -471,13 +476,13 @@
    "caseId": "feat-2fa-backup-codes-cal-com",
    "status": "scored",
    "metrics": {
-    "recall": 0.25,
-    "precision": 0.2222222222222222,
-    "matched": 2,
-    "goldens": 8,
+    "recall": 0.3333333333333333,
+    "precision": 0.3333333333333333,
+    "matched": 3,
+    "goldens": 9,
     "findings": 9,
-    "tpFindings": 2,
-    "fpFindings": 7,
+    "tpFindings": 3,
+    "fpFindings": 6,
     "matchedGoldens": [
      {
       "issueId": "feat-2fa-backup-codes-cal-com#01",
@@ -488,6 +493,11 @@
       "issueId": "feat-2fa-backup-codes-cal-com#07",
       "text": "Backup-code consumption is a non-atomic read-modify-write, so concurrent logins can accept the same backup code more than once or overwrite each other's removal.",
       "severity": "high"
+     },
+     {
+      "issueId": "feat-2fa-backup-codes-cal-com#ember-01",
+      "text": "The external-IdP TOTP login footer (ExternalTotpFooter) has no lost-access option, so users sent to 2FA after Google/SAML sign-in cannot reach the backup-code input and are locked out if they lose their authenticator.",
+      "severity": "medium"
      }
     ],
     "missedGoldens": [

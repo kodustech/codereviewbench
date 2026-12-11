@@ -1,5 +1,5 @@
 {
- "benchmarkVersion": "light-30-gold-v7",
+ "benchmarkVersion": "light-30-gold-v8",
  "run": {
   "harness": {
    "name": "kodus",
@@ -23,19 +23,19 @@
  },
  "judge": {
   "model": "claude-opus-5-5",
-  "gold": "gold-v7",
+  "gold": "gold-v8",
   "rule": "same problem at the same place; each valid TP once; everything else FP"
  },
  "aggregate": {
   "cases": 30,
   "casesScored": 30,
-  "recallMicro": 0.11016949152542373,
+  "recallMicro": 0.1092436974789916,
   "precisionMicro": 0.6842105263157895,
-  "f1Micro": 0.18978102189781018,
-  "f2Micro": 0.13238289205702647,
-  "recallMacro": 0.1088131275265778,
+  "f1Micro": 0.18840579710144928,
+  "f2Micro": 0.13131313131313133,
+  "recallMacro": 0.10842326397881953,
   "precisionMacro": 0.6342105263157896,
-  "goldensTotal": 236,
+  "goldensTotal": 238,
   "goldensMatched": 26,
   "comments": 38,
   "usage": {
@@ -294,10 +294,10 @@
    "caseId": "oauth-credential-sync-and-app-integration-enhancements-cal-com",
    "status": "scored",
    "metrics": {
-    "recall": 0.21052631578947367,
+    "recall": 0.2,
     "precision": 0.8,
     "matched": 4,
-    "goldens": 19,
+    "goldens": 20,
     "findings": 5,
     "tpFindings": 4,
     "fpFindings": 1,
@@ -398,6 +398,11 @@
       "issueId": "oauth-credential-sync-and-app-integration-enhancements-cal-com#v4-N12",
       "text": "For MS Teams, a sync-endpoint response without expires_in makes the existing fallback set expiry_date to now and replace the stored key with only access_token/expiry_date, so every Teams call triggers another refresh and credential write and the refresh_token is lost.",
       "severity": "medium"
+     },
+     {
+      "issueId": "oauth-credential-sync-and-app-integration-enhancements-cal-com#ember-01",
+      "text": "In credential-sync mode, Lark calendar refresh passes the flat sync-endpoint token response to handleLarkError, which requires Lark's {code:0, data} envelope, so every synced Lark refresh throws and the calendar stops working.",
+      "severity": "medium"
      }
     ]
    },
@@ -474,7 +479,7 @@
     "recall": 0.0,
     "precision": null,
     "matched": 0,
-    "goldens": 8,
+    "goldens": 9,
     "findings": 0,
     "tpFindings": 0,
     "fpFindings": 0,
@@ -518,6 +523,11 @@
      {
       "issueId": "feat-2fa-backup-codes-cal-com#v4-N3",
       "text": "In lost-access mode the backup-code field's native required/length attributes are inert because the login form uses noValidate and has no RHF/zod rule for backupCode; submitting an empty code returns SecondFactorRequired, which the client handles silently, so the user gets no feedback.",
+      "severity": "medium"
+     },
+     {
+      "issueId": "feat-2fa-backup-codes-cal-com#ember-01",
+      "text": "The external-IdP TOTP login footer (ExternalTotpFooter) has no lost-access option, so users sent to 2FA after Google/SAML sign-in cannot reach the backup-code input and are locked out if they lose their authenticator.",
       "severity": "medium"
      }
     ]
