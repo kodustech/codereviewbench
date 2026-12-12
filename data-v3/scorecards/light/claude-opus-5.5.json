@@ -1,5 +1,5 @@
 {
- "benchmarkVersion": "light-30-gold-v8",
+ "benchmarkVersion": "light-30-gold-v9",
  "run": {
   "harness": {
    "name": "kodus",
@@ -23,19 +23,19 @@
  },
  "judge": {
   "model": "claude-opus-5-5",
-  "gold": "gold-v8",
+  "gold": "gold-v9",
   "rule": "same problem at the same place; each valid TP once; everything else FP"
  },
  "aggregate": {
   "cases": 30,
   "casesScored": 30,
-  "recallMicro": 0.3067226890756303,
+  "recallMicro": 0.2979591836734694,
   "precisionMicro": 0.7525773195876289,
-  "f1Micro": 0.43582089552238806,
-  "f2Micro": 0.347950428979981,
-  "recallMacro": 0.34469419469419466,
+  "f1Micro": 0.42690058479532167,
+  "f2Micro": 0.33890436397400187,
+  "recallMacro": 0.3390889541474337,
   "precisionMacro": 0.7007936507936507,
-  "goldensTotal": 238,
+  "goldensTotal": 245,
   "goldensMatched": 73,
   "comments": 97,
   "usage": {
@@ -52,10 +52,10 @@
    "caseId": "fix-handle-collective-multiple-host-on-destinationcalendar-cal-com",
    "status": "scored",
    "metrics": {
-    "recall": 0.3,
+    "recall": 0.2857142857142857,
     "precision": 1.0,
     "matched": 6,
-    "goldens": 20,
+    "goldens": 21,
     "findings": 6,
     "tpFindings": 6,
     "fpFindings": 0,
@@ -161,6 +161,11 @@
       "issueId": "fix-handle-collective-multiple-host-on-destinationcalendar-cal-com#ergo-01",
       "text": "For collective bookings, CalDAV/Apple createEvent matches calendars only against the main host's destination externalId, so other hosts' calendars are filtered out and they silently get no calendar event.",
       "severity": "high"
+     },
+     {
+      "issueId": "fix-handle-collective-multiple-host-on-destinationcalendar-cal-com#astra-01",
+      "text": "requestRescheduleHandler deletes calendar references using the organizer's credential per provider type; with the PR's per-host references on collective bookings, other hosts' events are not deleted (wrong account or provider skipped) and stay on their calendars.",
+      "severity": "medium"
      }
     ]
    },
@@ -178,10 +183,10 @@
    "caseId": "add-guest-management-functionality-to-existing-bookings-cal-com",
    "status": "scored",
    "metrics": {
-    "recall": 0.2777777777777778,
+    "recall": 0.2631578947368421,
     "precision": 1.0,
     "matched": 5,
-    "goldens": 18,
+    "goldens": 19,
     "findings": 5,
     "tpFindings": 5,
     "fpFindings": 0,
@@ -276,6 +281,11 @@
      {
       "issueId": "add-guest-management-functionality-to-existing-bookings-cal-com#v4-N10",
       "text": "sendAddGuestsEmails builds attendee emails without showAttendees, so for seated events the email hides other attendees even when seatsShowAttendees is enabled.",
+      "severity": "medium"
+     },
+     {
+      "issueId": "add-guest-management-functionality-to-existing-bookings-cal-com#astra-01",
+      "text": "addGuestsHandler copies booking.description (the booker's additional notes) into evt.description without hideCalendarNotes, so adding guests rewrites the calendar event with the notes visible even when the event type hides calendar notes.",
       "severity": "medium"
      }
     ]
@@ -896,10 +906,10 @@
    "caseId": "feature-automatically-downsize-large-images-discourse-cursor",
    "status": "scored",
    "metrics": {
-    "recall": 0.3333333333333333,
+    "recall": 0.3,
     "precision": 0.75,
     "matched": 3,
-    "goldens": 9,
+    "goldens": 10,
     "findings": 4,
     "tpFindings": 3,
     "fpFindings": 1,
@@ -950,6 +960,11 @@
       "issueId": "feature-automatically-downsize-large-images-discourse-cursor#v4-N2",
       "text": "The oversized-image downsize loop in UploadsController#create always uses allow_animated_thumbnails as the animation policy, so with allow_animated_avatars on and allow_animated_thumbnails off an oversized animated GIF avatar is reduced to its first frame before Upload.create_for applies the avatar setting, losing the animation.",
       "severity": "medium"
+     },
+     {
+      "issueId": "feature-automatically-downsize-large-images-discourse-cursor#astra-01",
+      "text": "API URL uploads of images larger than 10 MB are silently truncated by FileHelper.download, and the new downsize loop re-encodes the partial file so it passes the size check and a corrupted image is stored instead of rejected.",
+      "severity": "medium"
      }
     ]
    },
@@ -967,10 +982,10 @@
    "caseId": "fix-proper-handling-of-group-memberships-discourse-cursor",
    "status": "scored",
    "metrics": {
-    "recall": 0.23076923076923078,
+    "recall": 0.2,
     "precision": 1.0,
     "matched": 3,
-    "goldens": 13,
+    "goldens": 15,
     "findings": 3,
     "tpFindings": 3,
     "fpFindings": 0,
@@ -1041,6 +1056,16 @@
       "issueId": "fix-proper-handling-of-group-memberships-discourse-cursor#v4-N11",
       "text": "Group#removeMember and #addMembers have no rejection handler and the admin controller discards their promises, so failed member additions/removals are silently swallowed with no error shown to the admin.",
       "severity": "medium"
+     },
+     {
+      "issueId": "fix-proper-handling-of-group-memberships-discourse-cursor#astra-01",
+      "text": "Admin group paging and post-add/remove refresh fetch members by the live, possibly unsaved name, so while a rename is pending the admin sees an error or another group's members while membership changes still apply to the original group.",
+      "severity": "medium"
+     },
+     {
+      "issueId": "fix-proper-handling-of-group-memberships-discourse-cursor#astra-02",
+      "text": "Admin group update drops the PATCH changes[add]/changes[delete] membership API but still returns success, and it sets visible to false whenever params[:visible] is absent, so existing API calls silently do nothing and hide the group.",
+      "severity": "high"
      }
     ]
    },
@@ -1721,10 +1746,10 @@
    "caseId": "replays-self-serve-bulk-delete-system-sentry",
    "status": "scored",
    "metrics": {
-    "recall": 0.07142857142857142,
+    "recall": 0.06666666666666667,
     "precision": 0.5,
     "matched": 1,
-    "goldens": 14,
+    "goldens": 15,
     "findings": 2,
     "tpFindings": 1,
     "fpFindings": 1,
@@ -1799,6 +1824,11 @@
      {
       "issueId": "replays-self-serve-bulk-delete-system-sentry#v4-N10",
       "text": "analyze_recording_segments gets every error in the replay on every paginated page, and gen_request_data emits all of them each time (earlier ones before the first event, the rest at the end), so every page repeats the replay's errors and attaches them to breadcrumbs from other time ranges.",
+      "severity": "medium"
+     },
+     {
+      "issueId": "replays-self-serve-bulk-delete-system-sentry#astra-01",
+      "text": "Merged-PR comments now render the issue title inside a Markdown link label without escaping, and truncation to 50 chars can leave an unmatched [ or ], so the issue link renders broken in GitHub/GitLab for such titles.",
       "severity": "medium"
      }
     ]
@@ -1893,10 +1923,10 @@
    "caseId": "github-oauth-security-enhancement-sentry",
    "status": "scored",
    "metrics": {
-    "recall": 0.42857142857142855,
+    "recall": 0.375,
     "precision": 1.0,
     "matched": 3,
-    "goldens": 7,
+    "goldens": 8,
     "findings": 3,
     "tpFindings": 3,
     "fpFindings": 0,
@@ -1937,6 +1967,11 @@
       "issueId": "github-oauth-security-enhancement-sentry#v4-N7",
       "text": "The new installer-ownership check stores and compares GitHub's mutable login (OAuth /user login vs metadata sender.login) instead of the immutable numeric id; after the installer renames, another account that claims the old login passes the check and can link the installation.",
       "severity": "high"
+     },
+     {
+      "issueId": "github-oauth-security-enhancement-sentry#astra-01",
+      "text": "The GitHub setup pipeline never binds sender into state, so completing an install rebuilds metadata without sender and ensure_integration overwrites the webhook-stored sender that the new installer-ownership check depends on; later re-installs of that installation fail the check.",
+      "severity": "medium"
      }
     ]
    },
