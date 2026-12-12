@@ -12,6 +12,7 @@ export const DISPLAY_NAMES: Record<string, { name: string; provider: string }> =
   'gemini-3.8-flash': { name: 'Gemini 3.8 Flash', provider: 'Google' },
   'muse-spark-1.2': { name: 'Muse Spark 1.2', provider: 'Meta' },
   'muse-ember-1.1': { name: 'Muse Ember 1.1', provider: 'Meta' },
+  'gpt-6.3-astra': { name: 'GPT-6.3 Astra', provider: 'OpenAI' },
   'gpt-6.1-sol': { name: 'GPT-6.1 Sol', provider: 'OpenAI' },
   'gpt-6-luna': { name: 'GPT-6 Luna', provider: 'OpenAI' },
   'claude-sonnet-5.5': { name: 'Claude Sonnet 5.5', provider: 'Anthropic' },
