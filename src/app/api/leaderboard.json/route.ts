@@ -32,7 +32,7 @@ export function GET() {
         measuredOn: {
             pullRequests: meta.totalCases,
             confirmedBugs: meta.totalGoldens,
-            goldSet: 'gold-v9',
+            goldSet: 'gold-v10',
             judge: meta.judges.map(judgeLabel),
             repositories: meta.repos,
             languages: meta.languages,

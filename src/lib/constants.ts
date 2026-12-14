@@ -5,6 +5,7 @@ import type { ReviewMode } from './types';
 export const DISPLAY_NAMES: Record<string, { name: string; provider: string }> = {
   'deepseek-v4-pro': { name: 'DeepSeek V4 Pro', provider: 'DeepSeek' },
   'deepseek-v4.1-flash': { name: 'DeepSeek V4.1 Flash', provider: 'DeepSeek' },
+  'deepseek-v4.1-flash-1214': { name: 'DeepSeek V4.1 Flash 1214', provider: 'DeepSeek' },
   'kimi-k3.1-pro': { name: 'Kimi K3.1 Pro', provider: 'Moonshot' },
   'glm-5.3': { name: 'GLM-5.3', provider: 'Zhipu' },
   'glm-5.3-flash': { name: 'GLM-5.3 Flash', provider: 'Zhipu' },
