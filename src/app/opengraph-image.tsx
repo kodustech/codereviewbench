@@ -7,7 +7,7 @@ import { displayNameOf } from '@/lib/constants';
 // O ?hash da URL da imagem vem do conteudo DESTE arquivo, nao dos dados. Apps de
 // chat guardam a thumb pela URL, entao a cada atualizacao do leaderboard troque a
 // linha abaixo para a URL mudar e o preview ser buscado de novo.
-// Dados da thumb: 17 modelos, 245 bugs (gold v10).
+// Dados da thumb: 19 modelos, 245 bugs (gold v11).
 export const dynamic = 'force-static';
 
 export const size = { width: 1200, height: 630 };
