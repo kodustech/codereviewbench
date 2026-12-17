@@ -18,6 +18,8 @@ export const DISPLAY_NAMES: Record<string, { name: string; provider: string }> =
   'gpt-6-luna': { name: 'GPT-6 Luna', provider: 'OpenAI' },
   'claude-sonnet-5.5': { name: 'Claude Sonnet 5.5', provider: 'Anthropic' },
   'claude-opus-5.5': { name: 'Claude Opus 5.5', provider: 'Anthropic' },
+  'qwen4-max': { name: 'Qwen4 Max', provider: 'Alibaba' },
+  'qwen4-35b-a3b': { name: 'Qwen4 35B A3B', provider: 'Alibaba' },
   'qwen3.8-27b': { name: 'Qwen3.8 27B', provider: 'Alibaba' },
   'amazon-ergo-1.0': { name: 'Amazon Ergo 1.0', provider: 'Amazon' },
 };
