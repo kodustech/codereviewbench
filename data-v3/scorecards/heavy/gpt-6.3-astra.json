@@ -1,5 +1,5 @@
 {
- "benchmarkVersion": "light-30-gold-v11",
+ "benchmarkVersion": "light-30-gold-v13",
  "run": {
   "harness": {
    "name": "kodus",
@@ -23,19 +23,19 @@
  },
  "judge": {
   "model": "claude-opus-5-5",
-  "gold": "gold-v11",
+  "gold": "gold-v13",
   "rule": "same problem at the same place; each valid TP once; everything else FP"
  },
  "aggregate": {
   "cases": 30,
   "casesScored": 30,
-  "recallMicro": 0.6653061224489796,
+  "recallMicro": 0.652,
   "precisionMicro": 0.6037037037037037,
-  "f1Micro": 0.6330097087378641,
-  "f2Micro": 0.652,
-  "recallMacro": 0.7155833607587994,
+  "f1Micro": 0.6269230769230769,
+  "f2Micro": 0.6417322834645669,
+  "recallMacro": 0.6927207477001078,
   "precisionMacro": 0.5602413019079686,
-  "goldensTotal": 245,
+  "goldensTotal": 250,
   "goldensMatched": 163,
   "comments": 270,
   "usage": {
@@ -905,10 +905,10 @@
    "caseId": "feature-automatically-downsize-large-images-discourse-cursor",
    "status": "scored",
    "metrics": {
-    "recall": 0.6,
+    "recall": 0.5454545454545454,
     "precision": 0.75,
     "matched": 6,
-    "goldens": 10,
+    "goldens": 11,
     "findings": 8,
     "tpFindings": 6,
     "fpFindings": 2,
@@ -963,6 +963,11 @@
      {
       "issueId": "feature-automatically-downsize-large-images-discourse-cursor#v4-N2",
       "text": "The oversized-image downsize loop in UploadsController#create always uses allow_animated_thumbnails as the animation policy, so with allow_animated_avatars on and allow_animated_thumbnails off an oversized animated GIF avatar is reduced to its first frame before Upload.create_for applies the avatar setting, losing the animation.",
+      "severity": "medium"
+     },
+     {
+      "issueId": "feature-automatically-downsize-large-images-discourse-cursor#fable52-01",
+      "text": "With allow_animated_thumbnails disabled, the new auto-downsize loop rewrites an oversized animated GIF upload in place from its first frame only, so the stored original silently loses its animation instead of failing the size validation.",
       "severity": "medium"
      }
     ]
@@ -1399,10 +1404,10 @@
    "caseId": "implement-access-token-context-encoding-framework-keycloak",
    "status": "scored",
    "metrics": {
-    "recall": 1.0,
+    "recall": 0.8333333333333334,
     "precision": 0.3333333333333333,
     "matched": 5,
-    "goldens": 5,
+    "goldens": 6,
     "findings": 15,
     "tpFindings": 5,
     "fpFindings": 10,
@@ -1433,7 +1438,13 @@
       "severity": "medium"
      }
     ],
-    "missedGoldens": []
+    "missedGoldens": [
+     {
+      "issueId": "implement-access-token-context-encoding-framework-keycloak#fable52-01",
+      "text": "Access tokens issued by an initial grant that requests offline_access get the session type 'on' in their encoded id, because the encoder reads userSession.isOffline() before generateRefreshToken creates the offline session.",
+      "severity": "medium"
+     }
+    ]
    },
    "usage": {
     "inputTokens": 1691349,
@@ -1742,10 +1753,10 @@
    "caseId": "replays-self-serve-bulk-delete-system-sentry",
    "status": "scored",
    "metrics": {
-    "recall": 0.5333333333333333,
+    "recall": 0.47058823529411764,
     "precision": 0.8,
     "matched": 8,
-    "goldens": 15,
+    "goldens": 17,
     "findings": 10,
     "tpFindings": 8,
     "fpFindings": 2,
@@ -1825,6 +1836,16 @@
      {
       "issueId": "replays-self-serve-bulk-delete-system-sentry#v4-N6",
       "text": "The rewritten browser-reporting collector tests no longer post with content_type='application/reports+json', so the endpoint's BrowserReportsJSONParser and the reporting media type it exists for are untested; a broken parser would go unnoticed.",
+      "severity": "medium"
+     },
+     {
+      "issueId": "replays-self-serve-bulk-delete-system-sentry#fable52-01",
+      "text": "drain_mailbox_parallel's new 120s taskworker processing deadline is shorter than its 180s delivery loop (BATCH_SCHEDULE_OFFSET), so on a backlogged mailbox the worker kills the task mid-batch instead of letting it exit at its own delivery deadline.",
+      "severity": "medium"
+     },
+     {
+      "issueId": "replays-self-serve-bulk-delete-system-sentry#m5f-01",
+      "text": "The PR adds owner support to detector creation in BaseDetectorTypeValidator, but ErrorDetectorValidator.create overrides create without mapping owner, so creating an error detector through the API silently drops the requested owner.",
       "severity": "medium"
      }
     ]
@@ -1985,10 +2006,10 @@
    "caseId": "feat-workflow-engine-add-in-hook-for-producing-occurrences-from-the-stateful-det-sentry",
    "status": "scored",
    "metrics": {
-    "recall": 1.0,
+    "recall": 0.6666666666666666,
     "precision": 0.5,
     "matched": 2,
-    "goldens": 2,
+    "goldens": 3,
     "findings": 4,
     "tpFindings": 2,
     "fpFindings": 2,
@@ -2004,7 +2025,13 @@
       "severity": "medium"
      }
     ],
-    "missedGoldens": []
+    "missedGoldens": [
+     {
+      "issueId": "feat-workflow-engine-add-in-hook-for-producing-occurrences-from-the-stateful-det-sentry#fable52-01",
+      "text": "The tests for the new build_occurrence_and_event_data hook compare occurrences through IssueOccurrence.__eq__, which checks only the id, and the mock builder always uses one fixed id, so a wrong group_key or new_status passed to the hook (e.g. test_dedupe expecting 'val1' while evaluating 'group_key') goes undetected.",
+      "severity": "medium"
+     }
+    ]
    },
    "usage": {
     "inputTokens": 754962,

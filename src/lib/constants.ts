@@ -20,6 +20,9 @@ export const DISPLAY_NAMES: Record<string, { name: string; provider: string }> =
   'claude-opus-5.5': { name: 'Claude Opus 5.5', provider: 'Anthropic' },
   'qwen4-max': { name: 'Qwen4 Max', provider: 'Alibaba' },
   'qwen4-35b-a3b': { name: 'Qwen4 35B A3B', provider: 'Alibaba' },
+  'claude-fable-5.2': { name: 'Claude Fable 5.2', provider: 'Anthropic' },
+  'mistral-large-4': { name: 'Mistral Large 4', provider: 'Mistral' },
+  'mistral-5-flash': { name: 'Mistral 5 Flash', provider: 'Mistral' },
   'qwen3.8-27b': { name: 'Qwen3.8 27B', provider: 'Alibaba' },
   'amazon-ergo-1.0': { name: 'Amazon Ergo 1.0', provider: 'Amazon' },
 };
@@ -90,6 +93,7 @@ export const PROVIDER_COLORS: Record<string, string> = {
   Google: '#199e70',
   DeepSeek: '#c98500',
   MiniMax: '#d55181',
+  Mistral: '#8b939c',
   Moonshot: '#008300',
   Meta: '#9085e9',
   OpenAI: '#e66767',
