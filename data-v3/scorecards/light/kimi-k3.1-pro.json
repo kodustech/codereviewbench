@@ -1,5 +1,5 @@
 {
- "benchmarkVersion": "light-30-gold-v11",
+ "benchmarkVersion": "light-30-gold-v13",
  "run": {
   "harness": {
    "name": "kodus",
@@ -23,19 +23,19 @@
  },
  "judge": {
   "model": "claude-opus-5-5",
-  "gold": "gold-v11",
+  "gold": "gold-v13",
   "rule": "same problem at the same place; each valid TP once; everything else FP"
  },
  "aggregate": {
   "cases": 30,
   "casesScored": 30,
-  "recallMicro": 0.5183673469387755,
+  "recallMicro": 0.508,
   "precisionMicro": 0.7514792899408284,
-  "f1Micro": 0.613526570048309,
-  "f2Micro": 0.5526544821583986,
-  "recallMacro": 0.5263032722097051,
+  "f1Micro": 0.6062052505966586,
+  "f2Micro": 0.5431993156544055,
+  "recallMacro": 0.5114752534601176,
   "precisionMacro": 0.7484808401475068,
-  "goldensTotal": 245,
+  "goldensTotal": 250,
   "goldensMatched": 127,
   "comments": 169,
   "usage": {
@@ -906,10 +906,10 @@
    "caseId": "feature-automatically-downsize-large-images-discourse-cursor",
    "status": "scored",
    "metrics": {
-    "recall": 0.5,
+    "recall": 0.45454545454545453,
     "precision": 1.0,
     "matched": 5,
-    "goldens": 10,
+    "goldens": 11,
     "findings": 5,
     "tpFindings": 5,
     "fpFindings": 0,
@@ -964,6 +964,11 @@
      {
       "issueId": "feature-automatically-downsize-large-images-discourse-cursor#astra-01",
       "text": "API URL uploads of images larger than 10 MB are silently truncated by FileHelper.download, and the new downsize loop re-encodes the partial file so it passes the size check and a corrupted image is stored instead of rejected.",
+      "severity": "medium"
+     },
+     {
+      "issueId": "feature-automatically-downsize-large-images-discourse-cursor#fable52-01",
+      "text": "With allow_animated_thumbnails disabled, the new auto-downsize loop rewrites an oversized animated GIF upload in place from its first frame only, so the stored original silently loses its animation instead of failing the size validation.",
       "severity": "medium"
      }
     ]
@@ -1400,10 +1405,10 @@
    "caseId": "implement-access-token-context-encoding-framework-keycloak",
    "status": "scored",
    "metrics": {
-    "recall": 0.8,
+    "recall": 0.6666666666666666,
     "precision": 0.5,
     "matched": 4,
-    "goldens": 5,
+    "goldens": 6,
     "findings": 8,
     "tpFindings": 4,
     "fpFindings": 4,
@@ -1433,6 +1438,11 @@
      {
       "issueId": "implement-access-token-context-encoding-framework-keycloak#04",
       "text": "testIncorrectGrantType catches any RuntimeException, so it passes on a NullPointerException from the unset sessionFactory rather than verifying the unknown-grant IllegalArgumentException.",
+      "severity": "medium"
+     },
+     {
+      "issueId": "implement-access-token-context-encoding-framework-keycloak#fable52-01",
+      "text": "Access tokens issued by an initial grant that requests offline_access get the session type 'on' in their encoded id, because the encoder reads userSession.isOffline() before generateRefreshToken creates the offline session.",
       "severity": "medium"
      }
     ]
@@ -1746,10 +1756,10 @@
    "caseId": "replays-self-serve-bulk-delete-system-sentry",
    "status": "scored",
    "metrics": {
-    "recall": 0.4666666666666667,
+    "recall": 0.4117647058823529,
     "precision": 0.875,
     "matched": 7,
-    "goldens": 15,
+    "goldens": 17,
     "findings": 8,
     "tpFindings": 7,
     "fpFindings": 1,
@@ -1829,6 +1839,16 @@
      {
       "issueId": "replays-self-serve-bulk-delete-system-sentry#astra-01",
       "text": "Merged-PR comments now render the issue title inside a Markdown link label without escaping, and truncation to 50 chars can leave an unmatched [ or ], so the issue link renders broken in GitHub/GitLab for such titles.",
+      "severity": "medium"
+     },
+     {
+      "issueId": "replays-self-serve-bulk-delete-system-sentry#fable52-01",
+      "text": "drain_mailbox_parallel's new 120s taskworker processing deadline is shorter than its 180s delivery loop (BATCH_SCHEDULE_OFFSET), so on a backlogged mailbox the worker kills the task mid-batch instead of letting it exit at its own delivery deadline.",
+      "severity": "medium"
+     },
+     {
+      "issueId": "replays-self-serve-bulk-delete-system-sentry#m5f-01",
+      "text": "The PR adds owner support to detector creation in BaseDetectorTypeValidator, but ErrorDetectorValidator.create overrides create without mapping owner, so creating an error detector through the API silently drops the requested owner.",
       "severity": "medium"
      }
     ]
@@ -1989,10 +2009,10 @@
    "caseId": "feat-workflow-engine-add-in-hook-for-producing-occurrences-from-the-stateful-det-sentry",
    "status": "scored",
    "metrics": {
-    "recall": 0.5,
+    "recall": 0.3333333333333333,
     "precision": 1.0,
     "matched": 1,
-    "goldens": 2,
+    "goldens": 3,
     "findings": 1,
     "tpFindings": 1,
     "fpFindings": 0,
@@ -2007,6 +2027,11 @@
      {
       "issueId": "feat-workflow-engine-add-in-hook-for-producing-occurrences-from-the-stateful-det-sentry#04",
       "text": "The mock occurrence builder ignores its value argument, so tests (e.g. group_2 expected with 6 while the packet carries 10) pass regardless of which value is passed to build_occurrence_and_event_data.",
+      "severity": "medium"
+     },
+     {
+      "issueId": "feat-workflow-engine-add-in-hook-for-producing-occurrences-from-the-stateful-det-sentry#fable52-01",
+      "text": "The tests for the new build_occurrence_and_event_data hook compare occurrences through IssueOccurrence.__eq__, which checks only the id, and the mock builder always uses one fixed id, so a wrong group_key or new_status passed to the hook (e.g. test_dedupe expecting 'val1' while evaluating 'group_key') goes undetected.",
       "severity": "medium"
      }
     ]
