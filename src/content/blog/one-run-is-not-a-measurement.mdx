@@ -1,72 +1,55 @@
 ---
 title: A three point gap between two AI reviewers is probably noise
-description: Every entry on this leaderboard is one run. We measured how much the score moves from sampling and from the judge alone, and the answer is enough to reorder the middle of the table.
+description: The top model on our board has 57.6% recall, with a 95% interval from 48.9% to 67.3%. How to read a leaderboard when the intervals are that wide.
 date: '2026-08-22'
-dateModified: '2026-12-12'
+dateModified: '2026-12-28'
 keywords:
   - ai benchmark variance
   - ai code review benchmark methodology
   - how to read ai benchmarks
 faq:
   - q: "How should you read an AI benchmark leaderboard?"
-    a: "As tiers, not a strict ranking. On the current benchmark the 95% confidence interval on the top model's 58.8% recall spans 49.8 to 68.5 points, and on the second model's 51.8% it spans 45.3 to 59.0: neighboring ranks in the middle of the board aren't statistically distinguishable."
-  - q: "Are AI benchmark scores reliable, or do they vary a lot between runs?"
-    a: "A single run carries real variance. Sampling 30 pull requests alone gives a 95% interval about 15 to 20 points wide on recall. Model run-to-run variance is not measured: every entry is a single pass, the largest acknowledged gap in the methodology."
-  - q: "What causes more variance in an AI code review benchmark: the test cases or the AI judge scoring it?"
-    a: "The test cases, by far. Re-judging the same output moves the score by about one matched bug (under 1 point of recall); resampling which pull requests are in the set moves it by 15 to 20 points."
+    a: "Look at the intervals before the order. On this benchmark the 95% interval on the top model's 57.6% recall goes from 48.9% to 67.3%, and on the second model's 50.8% it goes from 44.2% to 57.9%. Models that sit next to each other usually can't be told apart."
+  - q: "Do AI benchmark scores vary between runs?"
+    a: "They can, and we haven't measured how much. Every entry on this board is a single run. What we have measured is the effect of the pull requests we picked: resampling them moves the top model's recall within an interval about 18 points wide."
+  - q: "Does the AI judge change the benchmark score?"
+    a: "Very little here. Judging the same output again moved a model's score by at most one bug out of 250, which is under one point of recall."
 ---
 
-> **Note, 2026-11-07:** the numbers in this post come from the v1 benchmark (Aug–Sep 2026), which used a
-> different gold set, judge and cost method. The benchmark has since been re-run on a re-labelled gold set
-> with two review modes; see the [current leaderboard](/leaderboard) for today's numbers.
+*Updated December 28, 2026, with 22 models and 250 confirmed bugs.*
 
-The leaderboard has thirteen models separated by single digits. It is worth saying
-plainly what those digits can and cannot support.
+Mistral 5 Flash has 43.2% recall on our board and Muse Ember 1.1 has 41.2%. It's tempting to say that Mistral finds more bugs. With 30 pull requests, we can't say that.
 
-## What we measured
+## The interval is about 18 points wide
 
-Two sources of variance, both published on every model page.
+For each model we resample the 30 pull requests many times and recalculate recall, which gives a 95% interval. These are the top five in balanced mode:
 
-**Case sampling.** We bootstrap the per-pull-request scores 2000 times to get a
-95% interval on recall. For the top model that interval runs from 32.3 to 56.3
-points. The point estimate is 44.2%. The interval is 24 points wide.
+| Model | Recall | 95% interval |
+| --- | --- | --- |
+| GPT-6.3 Astra | 57.6% | 48.9% to 67.3% |
+| Kimi K3.1 Pro | 50.8% | 44.2% to 57.9% |
+| Claude Fable 5.2 | 45.2% | 39.0% to 52.5% |
+| Mistral 5 Flash | 43.2% | 35.3% to 52.3% |
+| Muse Ember 1.1 | 41.2% | 34.8% to 47.8% |
 
-That width is not a flaw in the model. It is what thirty pull requests buys you.
-Swap six of them for six different ones and the number moves.
+Each interval overlaps the next one. The first and the fifth don't overlap, so we're comfortable saying that Astra finds more of these bugs than Muse Ember does. We wouldn't say it about any two neighbours in this table.
 
-**Judge noise.** We re-score the same submission with the same judge, three
-independent times, and measure the spread. For the top model that is 43.9 plus or
-minus 0.6 points. The judge is stable. It is not the problem.
+## The judge moves the score by one bug at most
 
-## What we did not measure
+A model reads each comment and decides whether it matches a confirmed bug, so it's fair to ask how much that judge changes the result. When we judged the same output again, a model's score moved by at most one bug out of 250. The choice of pull requests matters far more.
 
-Model run-to-run variance. Every entry on this board is **one pass**. We have not
-re-run the same model from scratch and compared, so we cannot tell you how much
-of any single score is the model having a good day.
+## The list of bugs moves the score too
 
-This is the largest known gap in the methodology and we would rather state it
-than let a reader assume the number is more solid than it is.
+In mid-December, GPT-6.3 Astra was at 58.8% on this site. It's now at 57.6%, and we didn't run it again. It found 144 bugs then and the same 144 now, but we confirmed five more bugs that it had missed, so the total went from 245 to 250.
 
-## What follows for reading the table
+We rescore every model when the list changes, so the numbers on the board can be compared with each other. If you're comparing with an article or a screenshot, check which version of the list it used. It's shown on every model page.
 
-The interval on any single entry is wide enough that neighbouring ranks are not
-separable. A model at 41.0% and one at 37.9% are not distinguishable from this
-data. Treat the board as roughly three tiers and ignore ordering inside them.
+## We haven't measured run-to-run variance
 
-To make this concrete: three different models on the board sit at exactly 41.0%
-recall. They differ in cost by more than three times. If you are choosing between
-them, recall is not the axis that decides it.
+Every entry is one run. Run the same model twice on the same pull request and you can get different comments, and we don't know how much that moves the score. It's the biggest gap in our method. Running 22 models several times in two modes is expensive, and we haven't done it yet.
 
-## Why publish a single run at all
+## How we'd use the board
 
-Because the alternative is publishing nothing. Running thirteen models across thirty
-pull requests repeatedly is expensive, and the incremental information from run
-two is smaller than the information from adding a model or a repository.
+We'd use recall to make a shortlist and let something else pick the winner. Amazon Ergo 1.0 and GLM-5.3 Flash both have exactly 30.0% recall. Ergo costs $2.12 per pull request and GLM costs $0.10, while Ergo's precision is 82.4% against 69.4%. That's a decision about money and patience for wrong comments, and the ranking won't make it for you.
 
-What we can do is refuse to overclaim. The confidence interval is on every model
-page next to the headline number, not buried in a methodology appendix, and the
-comparison between any two models uses a paired bootstrap on the same pull
-requests rather than comparing two independent point estimates.
-
-If you take one thing from this benchmark, take the size of the intervals rather
-than the order of the rows.
+Then run the two or three finalists on your own pull requests.

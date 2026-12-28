@@ -1,94 +1,62 @@
 ---
-title: The best AI code reviewer finds fewer than half the bugs
-description: We ran thirteen models over the same thirty merged pull requests, scoring them against bugs that human reviewers actually flagged. The top scorer found 44% of them. None broke 50%.
+title: The best AI code reviewer still misses 4 in 10 bugs
+description: We ran 22 models over the same 30 merged pull requests. The top one found 57.6% of the 250 confirmed bugs, and the median model found 30%.
 date: '2026-08-21'
-dateModified: '2026-12-20'
+dateModified: '2026-12-28'
 keywords:
   - ai code review
   - ai code review benchmark
-  - best ai code review tool
+  - best ai code review model
 faq:
   - q: "What is the best AI code review model?"
-    a: "On the current benchmark, in balanced mode, GPT-6.3 Astra ranks first by F2, finding 57.6% of the 250 verified bugs at 74.2% precision. In heavy mode it stays first with 65.2% recall and 60.4% precision; Kimi K3.1 Pro is second with 55.6% recall and 63.8% precision."
-  - q: "How good is AI at code review compared to human reviewers?"
-    a: "Below human-level recall by this measure. In balanced mode the top model finds 57.6% of the verified bugs on the same pull requests and the median model finds 30.0%. Heavy mode raises the median to 35.6%."
-  - q: "Can AI code review replace a human doing final approval on a pull request?"
-    a: "Not reliably, based on these results. Even the top model misses about four in ten known bugs, so a clean pass from an AI reviewer isn't solid evidence the pull request is bug-free."
+    a: "GPT-6.3 Astra ranks first by F2 in both modes. In balanced mode it finds 57.6% of the 250 confirmed bugs at 74.2% precision, for $4.21 per pull request. Kimi K3.1 Pro is second, with 50.8% recall and 75.2% precision, for $1.24."
+  - q: "How many bugs does AI code review catch?"
+    a: "In balanced mode the median of 22 models finds 30.0% of the confirmed bugs, and only two models find more than half. In heavy mode, which adds nine specialist agents, the median rises to 35.6% and four of 21 models find more than half."
+  - q: "Can AI code review replace human approval on a pull request?"
+    a: "Not on these results. The top model misses about four in ten confirmed bugs in balanced mode, so a review with no comments doesn't show that the pull request is free of bugs."
 ---
 
-> **Note, 2026-11-07:** the numbers in this post come from the v1 benchmark (Aug–Sep 2026), which used a
-> different gold set, judge and cost method. The benchmark has since been re-run on a re-labelled gold set
-> with two review modes; see the [current leaderboard](/leaderboard) for today's numbers.
+*Updated December 28, 2026, with 22 models and 250 confirmed bugs. The first version of this post, from August, covered 13 models and a list of 95 bugs, so the two sets of numbers can't be compared.*
 
-Every AI code review tool demos well. You paste a diff with an off-by-one error,
-the model finds the off-by-one error, and you conclude the thing works. That
-demo tells you almost nothing, because the hard part of code review is not
-recognising a bug you were pointed at. It is noticing the one nobody mentioned.
+If you paste a diff with an off-by-one error into any AI reviewer, it will probably find the off-by-one error. That tells you little about how it behaves on a real pull request, where nobody has told it that there is a bug to find.
 
-So we measured that instead. Thirteen models, thirty merged pull requests from
-open-source projects, and one question: of the bugs a human reviewer flagged on
-those PRs before they merged, how many does the model find on its own?
+So we ran 22 models over 30 merged pull requests from cal.com, Discourse, Grafana, Keycloak and Sentry, and counted how many of the 250 confirmed bugs each one found.
 
-## The short answer
+## The top model found 57.6% of the bugs
 
-The best model found 44.2% of them.
+These are the ten best models in balanced mode, where a single agent reviews the pull request. They're ordered by F2, which gives recall more weight than precision.
 
 | Model | Recall | Precision | Cost per PR |
 | --- | --- | --- | --- |
-| DeepSeek V4 Pro | 44.2% | 43.6% | $0.30 |
-| Qwen3.8 Max | 41.0% | 43.9% | $1.21 |
-| Kimi K3 | 41.0% | 38.7% | $1.62 |
-| Muse Spark 1.2 | 41.0% | 35.0% | $0.49 |
-| GLM-5.3 Flash | 39.0% | 41.0% | $0.08 |
-| Muse Spark 1.3 | 39.0% | 34.0% | $0.53 |
-| Kimi K2.7 Code | 37.9% | 50.0% | $0.55 |
-| DeepSeek V4 Flash | 36.8% | 42.1% | $0.10 |
-| DeepSeek V4.1 Flash | 35.8% | 49.4% | $0.14 |
-| GLM-5.2 | 35.2% | 47.0% | $0.88 |
-| Qwen3.8 27B | 34.4% | 38.1% | $0.34 |
-| MiniMax M3 | 25.3% | 35.6% | $0.17 |
-| Gemini 3.7 Flash | 11.6% | 73.9% | $0.27 |
+| GPT-6.3 Astra | 57.6% | 74.2% | $4.21 |
+| Kimi K3.1 Pro | 50.8% | 75.2% | $1.24 |
+| Claude Fable 5.2 | 45.2% | 82.5% | $4.75 |
+| Mistral 5 Flash | 43.2% | 70.6% | $0.14 |
+| Muse Ember 1.1 | 41.2% | 56.3% | $0.06 |
+| Qwen4 Max | 39.2% | 70.0% | $0.41 |
+| DeepSeek V4.1 Flash 1214 | 36.8% | 66.2% | $0.14 |
+| GLM-5.3 | 34.4% | 74.8% | $1.17 |
+| DeepSeek V4.1 Flash | 32.4% | 71.7% | $0.13 |
+| GPT-6.1 Sol | 30.8% | 92.8% | $0.79 |
 
-Nobody crossed 50%. The median model found roughly a third. If you deploy one of
-these as a gate and assume a clean pass means the PR is clean, you are wrong
-more often than you are right.
+Only the first two found more than half. The median across all 22 models is 30%. The [leaderboard](/leaderboard) has the rest of the table and is updated when we add a model.
 
-## Recall and precision pull in opposite directions
+## More agents find more bugs, with more noise
 
-Look at the last row. Gemini 3.7 Flash has the best precision on the board by a
-wide margin. When it says something is a bug, it is usually right. It also has
-the worst recall by a wide margin, finding one bug in nine.
+In heavy mode, nine specialist agents review the pull request alongside the generalist. GPT-6.3 Astra goes from 144 bugs to 163, which is 65.2% recall. Its precision drops from 74.2% to 60.4%, and the cost goes from $4.21 to $9.49 per pull request.
 
-That is not a defect. It is a posture. A model that comments rarely and
-confidently produces less noise, and reviewers stop ignoring it. A model that
-comments constantly finds more real problems and buries them among false ones.
+Four of the 21 models we ran in heavy mode found more than half of the bugs: GPT-6.3 Astra, Kimi K3.1 Pro, Mistral 5 Flash and Qwen4 Max. The best result still leaves about a third of the list unfound.
 
-Which posture you want depends on what the review is for. Blocking a merge
-demands precision, because a wrong block costs a developer twenty minutes and
-some goodwill. Catching a security regression demands recall, because the miss
-is what costs you. The single "which model is best" question does not survive
-contact with that distinction.
+## How a bug gets on the list
 
-## What this does not measure
+A bug counts when the upstream project later fixed it, when the code it was in was later removed, or when running the code reproduced it. Some of the 250 were first raised by the models we were testing and then confirmed this way.
 
-The corpus is thirty pull requests across Go, Java, Python, Ruby and TypeScript,
-drawn from projects like Grafana, Sentry, Keycloak and cal.com. It is real code,
-but it is not your code.
+Kodus labelled the list, using Claude Opus and a second reviewer that debated the cases where they disagreed. Claude Opus 5.5 is also the judge that matches each comment to a bug, and it's one of the models on the board. We build and sell an AI code reviewer, and every model ran inside our own harness. You should know all of that when you read the ranking.
 
-The ground truth is what human reviewers caught. That is the honest bar, and it
-is also a ceiling: bugs that shipped because nobody noticed them are not in the
-dataset, so no model can get credit for finding one. Recall here means "found
-what the humans found", not "found everything that was wrong".
+## What these numbers can't tell you
 
-And a single run of thirty cases carries real variance. Treat a three-point gap
-between two models as noise unless you have seen it hold across runs.
+Thirty pull requests is a small sample. The 95% interval on the top model's recall goes from 48.9% to 67.3%, so we wouldn't choose between two models because of a three-point gap. [We wrote about how to read those intervals](/blog/one-run-is-not-a-measurement).
 
-## Why we published the misses
+The list also isn't every bug in those pull requests. If a model finds a real problem that we haven't confirmed, it counts as a false positive.
 
-The per-model pages list every bug each model failed to find, with the reviewer's
-own description. That is the part we would want to read before trusting a tool,
-and the part vendors never show you.
-
-If a model missed a race condition in cache invalidation, you should be able to
-read the race condition and decide for yourself whether that miss matters for
-your codebase. A single aggregate score cannot tell you that.
+Each [model page](/leaderboard) lists the bugs that the model found and the ones it missed, with a description of each. Before you pick a reviewer, read some of the misses and check whether they're the kind of bug that would hurt in your codebase.

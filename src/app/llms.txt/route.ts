@@ -113,11 +113,11 @@ organization's own model.
 - [Leaderboard](${SITE_URL}/leaderboard): balanced mode; [heavy mode](${SITE_URL}/leaderboard?mode=heavy).
 - [Compare two models](${SITE_URL}/compare): side by side within one mode.
 - [Live leaderboard](${SITE_URL}/leaderboard?board=live): share of each model's suggestions applied on real pull requests; [as JSON](${SITE_URL}/api/live.json).
-- [Blog and analysis](${SITE_URL}/blog): posts written on the earlier v1 benchmark (Aug–Sep 2026); their numbers predate the current gold set.
+- [Blog and analysis](${SITE_URL}/blog): analysis of the current results, updated with the current gold set and roster.
 - [XML sitemap](${SITE_URL}/sitemap.xml).
 - [Public repository](https://github.com/kodustech/codereviewbench): scorecards, submissions, pipeline.
 - [Full site content](${SITE_URL}/llms-full.txt).
-${posts ? `\n## Writing (v1 numbers)\n\n${posts}\n` : ''}
+${posts ? `\n## Writing\n\n${posts}\n` : ''}
 ## Citation
 
 Name the model, the review mode, the metric and the data date. Example:

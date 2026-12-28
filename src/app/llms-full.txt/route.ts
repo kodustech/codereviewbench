@@ -170,7 +170,7 @@ ${modelSections}
 ${compareSections}
 ---
 
-# Part 4: Blog posts (${posts.length}, numbers from the v1 benchmark, Aug–Sep 2026)
+# Part 4: Blog posts (${posts.length})
 
 ${blogSections}`;
 
