@@ -6,7 +6,6 @@ import { allPairsEveryMode, pairHref } from '@/lib/compare';
 import { lb, publishedModelIds } from '@/lib/entries';
 import { publishedPosts } from '@/lib/blog';
 import { SITE_URL } from '@/lib/site';
-import { live } from '@/lib/live';
 
 const meta = metaData as unknown as Meta;
 
@@ -31,20 +30,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${SITE_URL}/`, priority: 1, changeFrequency: 'weekly' as const },
     { url: `${SITE_URL}/leaderboard`, priority: 0.9, changeFrequency: 'weekly' as const },
     { url: `${SITE_URL}/compare`, priority: 0.6, changeFrequency: 'weekly' as const },
-    // O dado bruto numa URL propria: e o que um motor generativo consegue citar
-    // com precisao, e o Dataset schema agora aponta pra ele.
-    { url: `${SITE_URL}/api/leaderboard.json`, priority: 0.5, changeFrequency: 'weekly' as const },
+    // Os JSON de /api ficam fora: sitemap e pra pagina HTML. O Dataset
+    // JSON-LD e o llms.txt ja apontam pro dado bruto.
+    { url: `${SITE_URL}/methodology`, priority: 0.7, changeFrequency: 'monthly' as const },
+    { url: `${SITE_URL}/about`, priority: 0.4, changeFrequency: 'yearly' as const },
   ].map((r) => ({ ...r, lastModified: leaderboardLastModified }));
-
-  // O dado da aba Live tem relogio proprio: o fetch-live.js so regrava o JSON
-  // quando um numero muda, entao generatedAt e a data real da ultima mudanca.
-  // A aba em si e /leaderboard?board=live, que nao entra (query nao e URL
-  // canonica); o JSON entra.
-  const liveRoutes = [{ url: `${SITE_URL}/api/live.json`, priority: 0.5 }].map((r) => ({
-    ...r,
-    changeFrequency: 'daily' as const,
-    lastModified: new Date(live.generatedAt),
-  }));
 
   // Uma URL por modelo (a pagina mostra os dois modos); lastModified e o runAt
   // mais recente entre os modos daquele modelo.
@@ -87,5 +77,5 @@ export default function sitemap(): MetadataRoute.Sitemap {
       : leaderboardLastModified,
   };
 
-  return [...staticRoutes, ...liveRoutes, blogIndexRoute, ...modelRoutes, ...pairRoutes, ...postRoutes];
+  return [...staticRoutes, blogIndexRoute, ...modelRoutes, ...pairRoutes, ...postRoutes];
 }

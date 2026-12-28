@@ -4,7 +4,6 @@ import "./globals.css";
 import { cn } from "@/lib/utils";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
-import Script from "next/script";
 import { SITE_URL, SITE_NAME, SITE_TAGLINE, SITE_DESCRIPTION } from "@/lib/site";
 import JsonLd from "@/components/seo/JsonLd";
 
@@ -49,6 +48,12 @@ export const metadata: Metadata = {
   },
 };
 
+const GA_ID = "G-XWCNNFQE8E";
+const GA_LOADER = `window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','${GA_ID}');
+(function(){var d=0;function l(){if(d)return;d=1;var s=document.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id=${GA_ID}';document.head.appendChild(s)}
+['pointerdown','keydown','scroll','touchstart'].forEach(function(e){addEventListener(e,l,{once:true,passive:true})});
+addEventListener('load',function(){setTimeout(l,4000)})})();`;
+
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -57,18 +62,12 @@ export default function RootLayout({
   return (
     <html lang="en" className="antialiased">
       <head>
-        <Script
-          src="https://www.googletagmanager.com/gtag/js?id=G-XWCNNFQE8E"
-          strategy="afterInteractive"
-        />
-        <Script id="google-analytics" strategy="afterInteractive">
-          {`
-            window.dataLayer = window.dataLayer || [];
-            function gtag(){dataLayer.push(arguments);}
-            gtag('js', new Date());
-            gtag('config', 'G-XWCNNFQE8E');
-          `}
-        </Script>
+        <link rel="alternate" type="application/rss+xml" title={`${SITE_NAME} blog`} href="/blog/rss.xml" />
+        {/* Google Analytics without blocking the page: a tiny inline stub
+            queues events, and gtag.js (about 75 KB of mostly unused JS on
+            first paint) loads on the first interaction or 4 s after load,
+            whichever comes first. Queued events are sent when it arrives. */}
+        <script dangerouslySetInnerHTML={{ __html: GA_LOADER }} />
       </head>
       <body className={cn(
         sans.variable,

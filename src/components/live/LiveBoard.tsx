@@ -38,7 +38,7 @@ function LiveRow({ m, rank }: { m: LiveModel; rank?: number }) {
       </td>
       <td className="px-5 py-4">
         {benchIds.has(m.id) ? (
-          <Link href={`/model/${modelSlug(m.id)}`} className="group/link">{name}</Link>
+          <Link href={`/model/${modelSlug(m.id)}`} prefetch={false} className="group/link">{name}</Link>
         ) : (
           name
         )}

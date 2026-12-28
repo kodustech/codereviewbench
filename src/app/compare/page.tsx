@@ -6,9 +6,9 @@ import CompareClient from './CompareClient';
 import CompareQueryRedirect, { type CompareTargets } from './CompareQueryRedirect';
 
 export const metadata = {
-  title: 'Compare AI Code Review Models',
+  title: 'Compare AI code review models',
   description:
-    'Compare two AI code review models side by side on the same real pull requests, in the same review mode: which bugs one found that the other missed, with F2, recall, precision and cost.',
+    'Two AI code review models side by side on the same real pull requests: which bugs each found and missed, with F2, recall, precision and cost.',
   alternates: { canonical: '/compare' },
 };
 
@@ -47,6 +47,7 @@ export default function ComparePage() {
       entryA={entryA}
       entryB={entryB}
       perCase={buildPerCase(entryA, entryB)}
+      heading="Compare two models"
     />
     </>
   );

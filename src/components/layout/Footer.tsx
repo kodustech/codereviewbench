@@ -7,7 +7,9 @@ const COLUMNS: { title: string; links: { label: string; href: string; external?:
       { label: 'Leaderboard', href: '/leaderboard' },
       { label: 'Live', href: '/leaderboard?board=live' },
       { label: 'Compare models', href: '/compare' },
+      { label: 'Methodology', href: '/methodology' },
       { label: 'Blog', href: '/blog' },
+      { label: 'About', href: '/about' },
     ],
   },
   {
@@ -86,7 +88,7 @@ export default function Footer() {
           ))}
         </div>
         <div className="max-w-[var(--page-max-width)] mx-auto px-6 sm:px-12 pb-10">
-          <p className="text-xs text-[color:var(--muted-dim)] font-mono">maintained by Kodus · {new Date().getFullYear()}</p>
+          <p className="text-xs text-[color:var(--muted-dim)] font-mono">built and run by Kodus · {new Date().getFullYear()}</p>
         </div>
       </div>
     </footer>

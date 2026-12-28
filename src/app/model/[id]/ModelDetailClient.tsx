@@ -43,6 +43,9 @@ export interface ModelCaseRow {
 
 interface ModelDetailClientProps {
   modelId: string;
+  /** H1 and summary sentences, written on the server from the data (lib/summaries). */
+  heading: string;
+  summary: string[];
   entries: Record<ReviewMode, LeaderboardEntry | null | undefined>;
   averages: Record<ReviewMode, LeaderboardAverages>;
   modeTotals: Record<ReviewMode, number>;
@@ -113,7 +116,7 @@ function EmbedButton({ modelId }: { modelId: string }) {
   );
 }
 
-export default function ModelDetailClient({ modelId, entries, averages, modeTotals, others, cases }: ModelDetailClientProps) {
+export default function ModelDetailClient({ modelId, heading, summary, entries, averages, modeTotals, others, cases }: ModelDetailClientProps) {
   const provider = providerOf(modelId);
   const modes = MODES.filter((m) => entries[m]);
   const headline = entries.balanced ?? entries.heavy!;
@@ -144,6 +147,7 @@ export default function ModelDetailClient({ modelId, entries, averages, modeTota
       <div className="flex items-center justify-between gap-4 mb-8">
         <Link
           href="/leaderboard"
+          prefetch={false}
           className="inline-flex items-center gap-2 text-sm text-[color:var(--muted)] hover:text-[color:var(--foreground)] transition-colors"
         >
           <ArrowLeft className="size-4" /> Back to Leaderboard
@@ -157,13 +161,14 @@ export default function ModelDetailClient({ modelId, entries, averages, modeTota
           <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
             <span className="flex items-center gap-3 min-w-0">
               <ProviderLogo provider={provider} className="size-6" />
-              <h1 className="text-3xl sm:text-4xl font-display text-[color:var(--foreground)]">{displayNameOf(modelId)}</h1>
+              <h1 className="text-3xl sm:text-4xl font-display text-[color:var(--foreground)]">{heading}</h1>
             </span>
             <Badge variant="default">{provider}</Badge>
           </div>
           <p className="text-[color:var(--muted)] font-mono text-sm">
             {modes.map((m) => `${MODE_LABELS[m]} #${entries[m]!.rank} of ${modeTotals[m]}`).join(' · ')}
           </p>
+          <p className="text-[15px] text-[color:var(--foreground-2)] max-w-2xl leading-relaxed mt-2">{summary.join(' ')}</p>
         </div>
         <div className="text-center">
           <span className="font-display text-5xl tabular-nums text-[color:var(--accent)]">{headline.f2.toFixed(1)}</span>
@@ -354,6 +359,7 @@ export default function ModelDetailClient({ modelId, entries, averages, modeTota
                       <Link
                         key={m}
                         href={`/traces/${modelSlug(modelId)}/${m}/${c.caseId}`}
+                        prefetch={false}
                         className="inline-flex items-center gap-2 card-hairline px-3 py-1.5 text-xs font-mono text-[color:var(--foreground)] hover:text-[color:var(--accent)] transition-colors"
                       >
                         {MODE_LABELS[m]} trace: {r.comments} comments ({r.tp} matched a bug, {r.fp} did not) · {formatMoney(r.costUsd, 3)}
@@ -405,6 +411,7 @@ export default function ModelDetailClient({ modelId, entries, averages, modeTota
                 <li key={other}>
                   <Link
                     href={pairHref(m, modelId, other)}
+                    prefetch={false}
                     className="inline-block card-hairline px-3.5 py-2 text-sm text-[color:var(--foreground)] hover:text-[color:var(--accent)] transition-colors"
                   >
                     {displayNameOf(other)}

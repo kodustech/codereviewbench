@@ -4,7 +4,7 @@ import meta from '@/lib/data/meta.json';
 import { displayNameOf, providerOf, modelSlug, REPO_LABELS, judgeLabel, MODE_DESCRIPTIONS } from '@/lib/constants';
 import { formatScore, formatMoney } from '@/lib/format';
 import { cn } from '@/lib/utils';
-import { entriesOf, entryFor } from '@/lib/entries';
+import { entriesOf, entryFor, lb } from '@/lib/entries';
 import { live } from '@/lib/live';
 import ProviderLogo from '@/components/shared/ProviderLogo';
 
@@ -43,6 +43,15 @@ export default function Home() {
   const bestHeavy = [...entriesOf('heavy')].sort((a, b) => b.recall - a.recall)[0];
   const lift = heavyLift();
   const judge = judgeLabel(meta.judges[0]);
+  // Same exception /methodology states: models whose scorecard asks for a
+  // reasoning effort instead of the vendor default.
+  const explicitReasoning = [
+    ...new Map(
+      lb.entries
+        .filter((e) => e.reasoningConfig !== 'vendor-default')
+        .map((e) => [e.modelId, { id: e.modelId, effort: e.reasoningEffort ?? 'custom' }]),
+    ).values(),
+  ];
 
   const steps = [
     {
@@ -89,10 +98,10 @@ export default function Home() {
             </p>
             <div className="flex flex-wrap gap-3">
               <Link href="/leaderboard" className="btn-primary">View the leaderboard</Link>
-              <Link href="/leaderboard?board=live" className="btn-secondary">Live from production</Link>
+              <Link href="/leaderboard?board=live" prefetch={false} className="btn-secondary">Live from production</Link>
             </div>
           </div>
-          <Link href="/leaderboard?board=live" className="group text-[13px] text-[color:var(--muted)] hover:text-[color:var(--foreground)] transition-colors">
+          <Link href="/leaderboard?board=live" prefetch={false} className="group text-[13px] text-[color:var(--muted)] hover:text-[color:var(--foreground)] transition-colors">
             {live.models.length} models measured in production{' '}
             <ArrowRight className="inline size-3.5 transition-transform group-hover:translate-x-0.5" />
           </Link>
@@ -102,8 +111,8 @@ export default function Home() {
           <div className="stage-fade rounded-t-[var(--radius-cards)] border border-b-0 border-[var(--border)] bg-[var(--surface)] overflow-hidden">
             <div className="flex items-center gap-1 px-3 py-2.5 border-b border-[var(--border)] text-[13px]">
               <Link href="/leaderboard" className="px-3 py-1.5 rounded-md bg-[var(--surface-2)] text-[color:var(--foreground)]">Benchmark</Link>
-              <Link href="/leaderboard?board=live" className="px-3 py-1.5 rounded-md text-[color:var(--muted)] hover:text-[color:var(--foreground)] transition-colors">Live</Link>
-              <Link href="/leaderboard?mode=heavy" className="px-3 py-1.5 rounded-md text-[color:var(--muted)] hover:text-[color:var(--foreground)] transition-colors">Heavy mode</Link>
+              <Link href="/leaderboard?board=live" prefetch={false} className="px-3 py-1.5 rounded-md text-[color:var(--muted)] hover:text-[color:var(--foreground)] transition-colors">Live</Link>
+              <Link href="/leaderboard?mode=heavy" prefetch={false} className="px-3 py-1.5 rounded-md text-[color:var(--muted)] hover:text-[color:var(--foreground)] transition-colors">Heavy mode</Link>
             </div>
             <div className="overflow-x-auto custom-scrollbar">
               <table className="w-full text-left border-collapse whitespace-nowrap">
@@ -128,7 +137,7 @@ export default function Home() {
                         {(idx + 1).toString().padStart(2, '0')}
                       </td>
                       <td className="px-5 py-3.5">
-                        <Link href={`/model/${modelSlug(e.modelId)}`} className="group/link flex items-center gap-2.5">
+                        <Link href={`/model/${modelSlug(e.modelId)}`} prefetch={false} className="group/link flex items-center gap-2.5">
                           <ProviderLogo provider={providerOf(e.modelId)} />
                           <span className="text-sm text-[color:var(--foreground)] transition-colors group-hover/link:text-[color:var(--accent)]">
                             {displayNameOf(e.modelId)}
@@ -160,8 +169,12 @@ export default function Home() {
       {/* Metodo: quatro colunas encostadas, separadas so por regua vertical. */}
       <section className="w-full max-w-[var(--page-max-width)] mx-auto px-6 sm:px-12 pt-32">
         <HeadingPair title="How the benchmark works">
-          Every model reviews the same {meta.totalCases} PRs against one gold set and one judge, once per mode, at vendor
-          defaults.
+          Every model reviews the same {meta.totalCases} PRs against one gold set and one judge, once per mode, at the
+          vendor&apos;s default reasoning
+          {explicitReasoning.length
+            ? `, except ${explicitReasoning.map((x) => displayNameOf(x.id)).join(', ')}, whose scorecards record an explicit ${[...new Set(explicitReasoning.map((x) => x.effort))].join(' or ')} reasoning effort`
+            : ''}
+          .
         </HeadingPair>
         <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 border-t border-[var(--border)]">
           {steps.map((s, i) => (
@@ -257,9 +270,9 @@ export default function Home() {
               This benchmark is run and published by{' '}
               <a href="https://kodus.io" target="_blank" rel="noopener noreferrer" className="text-[color:var(--foreground)] hover:text-[color:var(--accent)]">Kodus</a>,
               an AI code review company, on Kodus&apos;s own harness, and Kodus labelled the gold set. Every entry runs on that
-              harness, so what the ranking compares is models inside it. See the{' '}
-              <Link href="/leaderboard" className="text-[color:var(--foreground)] underline decoration-[var(--border-bright)] underline-offset-4 hover:decoration-[var(--accent)]">leaderboard</Link> for the full
-              disclosure.
+              harness, so what the ranking compares is models inside it. The{' '}
+              <Link href="/methodology" className="text-[color:var(--foreground)] underline decoration-[var(--border-bright)] underline-offset-4 hover:decoration-[var(--accent)]">methodology</Link> describes
+              how it is run and what it cannot tell you.
             </p>
           </div>
         </div>

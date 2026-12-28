@@ -5,7 +5,7 @@ What the site measures since 2026-11-07, and what changed from v1 (the runs of A
 ## Same
 
 - The same 30 merged PRs from cal.com, Discourse, Grafana, Keycloak and Sentry (TypeScript, Ruby, Go, Java, Python).
-- Every model runs inside the Kodus review harness, at vendor-default reasoning, one run per entry.
+- Every model runs inside the Kodus review harness, at vendor-default reasoning, one run per entry. Exception: the DeepSeek V4 Pro, DeepSeek V4.1 Flash and DeepSeek V4.1 Flash 1214 scorecards record an explicit medium reasoning effort (`reasoning.config: explicit`, `effortRequested: medium`).
 - Micro-averaged metrics and a 95% bootstrap interval on recall (resampling PRs).
 
 ## Changed
