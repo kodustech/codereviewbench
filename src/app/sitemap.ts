@@ -66,21 +66,25 @@ export default function sitemap(): MetadataRoute.Sitemap {
   }));
 
   // Rascunho (`draft: true`) fica de fora — publishedPosts ja filtra. Estes
-  // usam a data do post como lastModified: mentir que um post de marco mudou
+  // usam o dateModified do post (carimbado pelo pre-commit quando o texto
+  // muda; cai pro `date`), nunca a data do build: mentir que um post mudou
   // hoje queima confianca do crawler no sitemap inteiro.
   const postRoutes = publishedPosts().map((p) => ({
     url: `${SITE_URL}/blog/${p.slug}`,
     priority: 0.6,
     changeFrequency: 'yearly' as const,
-    lastModified: new Date(p.date),
+    lastModified: new Date(p.dateModified),
   }));
 
-  // /blog em si e so uma listagem — "mudou" quando o post mais recente saiu.
+  // /blog em si e so uma listagem: "mudou" quando o post mais recente saiu ou
+  // foi reescrito.
   const blogIndexRoute = {
     url: `${SITE_URL}/blog`,
     priority: 0.7,
     changeFrequency: 'weekly' as const,
-    lastModified: postRoutes[0]?.lastModified ?? leaderboardLastModified,
+    lastModified: postRoutes.length
+      ? new Date(Math.max(...postRoutes.map((r) => r.lastModified.getTime())))
+      : leaderboardLastModified,
   };
 
   return [...staticRoutes, ...liveRoutes, blogIndexRoute, ...modelRoutes, ...pairRoutes, ...postRoutes];

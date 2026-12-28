@@ -7,6 +7,7 @@
  * here:
  *   - the flipped order of every compare pair (b-vs-a) -> canonical a-vs-b, 301
  *   - /live, /traces and /compare/heavy, which were redirect() pages, 307 -> 302
+ *   - renamed blog posts, old slug -> new slug, 301
  *
  * Also writes out/_headers: the exported OG image has no file extension, so
  * without an explicit type Cloudflare would serve it as octet-stream.
@@ -33,6 +34,8 @@ const lines = [
   '/live /leaderboard?board=live 302',
   '/traces /leaderboard 302',
   '/compare/heavy /compare?mode=heavy 302',
+  // Renamed blog posts: old slug -> new slug, permanent.
+  '/blog/java-is-the-hardest-language /blog/ai-code-review-by-language 301',
 ];
 
 for (const [prefix, dir] of [

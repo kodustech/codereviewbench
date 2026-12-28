@@ -62,4 +62,4 @@ node process-scorecards.js && node scripts/generate-badges.js
 
 `process-scorecards.js` takes whatever is in those folders; a model with only one mode renders with the other marked "not run yet". The v1 scorecards, submissions and `goldens.json` were removed from the tree and remain in git history.
 
-The blog posts were written on v1 and keep their numbers, with a dated note pointing to the current leaderboard.
+The blog posts were first written on v1 and were rewritten on 2026-12-28 with v3 numbers (22 models, 250 confirmed bugs). Each post opens with a dated note saying so. The Java post moved to `/blog/ai-code-review-by-language`, with a 301 from its old URL.

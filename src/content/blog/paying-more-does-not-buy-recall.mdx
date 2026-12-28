@@ -1,72 +1,61 @@
 ---
-title: The cheapest model on the board finds more bugs per dollar than the most expensive
-description: Cost per pull request ranges from $0.08 to $1.62 across thirteen models. Recall does not follow. The cheapest option costs $0.07 per bug found; the most expensive costs $1.25.
+title: Paying 33 times more for an AI reviewer found 5 more bugs
+description: Claude Fable 5.2 costs $4.75 per pull request and found 113 bugs. Mistral 5 Flash costs $0.14 and found 108. What price does and doesn't buy in AI code review.
 date: '2026-08-22'
-dateModified: '2026-12-20'
+dateModified: '2026-12-28'
 keywords:
   - ai code review cost
   - cheapest ai code review
   - ai code review pricing
 faq:
-  - q: "What is the best AI code review model for cost-benefit?"
-    a: "Muse Ember 1.1: $0.06 per pull request and $0.02 per bug found in balanced mode, with 41.2% recall, fifth on F2 at under a sixtieth of the top model's price. Its precision is lower (56.3%), so expect more comments to dismiss. Mistral 5 Flash ranks fourth at $0.14 per pull request ($0.04 per bug found) with 70.6% precision."
-  - q: "What is the cheapest AI code review model?"
-    a: "GPT-6 Luna, at $0.02 per pull request, but it finds only 4.4% of known bugs. Qwen4 35B A3B also costs about $0.02 and finds 24.4%, which makes it the cheapest per bug actually found, at $0.01. Both figures are for balanced mode."
-  - q: "Does paying more for an AI code reviewer get you better bug detection?"
-    a: "Not by itself. In balanced mode GLM 5.3 costs 9x more per pull request than DeepSeek V4.1 Flash ($1.17 vs $0.13) for about two points more recall (34.4% vs 32.4%). The top model, GPT-6.3 Astra, does cost more ($4.21 per pull request), and Claude Fable 5.2, third on F2, is the most expensive at $4.75."
+  - q: "What is the best value AI model for code review?"
+    a: "Mistral 5 Flash and Muse Ember 1.1 are the two cheapest models that find more than 40% of the bugs in balanced mode. Mistral 5 Flash finds 43.2% of the bugs at 70.6% precision for $0.14 per pull request. Muse Ember 1.1 finds 41.2% for $0.06, with lower precision (56.3%), so expect more comments to dismiss."
+  - q: "What is the cheapest AI model for code review?"
+    a: "GPT-6 Luna, at $0.02 per pull request, but it finds only 4.4% of the bugs. Qwen4 35B A3B also costs about $0.02 and finds 24.4%, which makes it the cheapest per bug found, at $0.01. Both figures are for balanced mode."
+  - q: "Does a more expensive AI code reviewer find more bugs?"
+    a: "Not always. The model that finds the most bugs, GPT-6.3 Astra, is also one of the two most expensive, at $4.21 per pull request. But Claude Fable 5.2 costs $4.75 and finds 113 bugs, while Mistral 5 Flash costs $0.14 and finds 108."
 ---
 
-> **Note, 2026-11-07:** the numbers in this post come from the v1 benchmark (Aug–Sep 2026), which used a
-> different gold set, judge and cost method. The benchmark has since been re-run on a re-labelled gold set
-> with two review modes; see the [current leaderboard](/leaderboard) for today's numbers.
+*Updated December 28, 2026, with 22 models, 250 confirmed bugs and current list prices. The previous version covered 13 models on an older list of bugs.*
 
-Twenty times the price. Two points of recall.
+Claude Fable 5.2 is the most expensive model on our board in balanced mode, at $4.75 per pull request. It found 113 of the 250 confirmed bugs. Mistral 5 Flash found 108 and cost $0.14.
 
-That is the summary of the cost axis on this benchmark. The most expensive model
-we measured costs **$1.62 per pull request** and finds 41.0% of known bugs. The
-cheapest costs **$0.08** and finds 39.0%.
+That's 33 times the price for five more bugs. Fable does make fewer wrong comments, with 82.5% precision against 70.6%, and for some teams that's worth paying for. If you're only buying bugs found, it's hard to justify.
 
-## Cost per bug actually found
+## Cost per bug found
 
-Cost per pull request is the number vendors quote. Cost per bug found is the one
-that decides whether the tool pays for itself.
+Vendors price by token, and most teams think in cost per pull request. Neither tells you what you got for the money, so we also divide the total cost by the number of confirmed bugs each model found.
 
-| Model | Cost / PR | Cost / bug found | Recall |
-| --- | --- | --- | --- |
-| GLM-5.3 Flash | $0.08 | $0.07 | 39.0% |
-| DeepSeek V4 Flash | $0.10 | $0.08 | 36.8% |
-| DeepSeek V4.1 Flash | $0.14 | $0.12 | 35.8% |
-| MiniMax M3 | $0.17 | $0.21 | 25.3% |
-| DeepSeek V4 Pro | $0.30 | $0.21 | 44.2% |
-| Qwen3.8 27B | $0.34 | $0.31 | 34.4% |
-| Muse Spark 1.2 | $0.49 | $0.38 | 41.0% |
-| Muse Spark 1.3 | $0.53 | $0.43 | 39.0% |
-| Kimi K2.7 Code | $0.55 | $0.46 | 37.9% |
-| GLM-5.2 | $0.88 | $0.79 | 35.2% |
-| Qwen3.8 Max | $1.21 | $0.93 | 41.0% |
-| Kimi K3 | $1.62 | $1.25 | 41.0% |
+| Model | Cost per PR | Cost per bug found | Recall | Precision |
+| --- | --- | --- | --- | --- |
+| Qwen4 35B A3B | $0.02 | $0.01 | 24.4% | 61.6% |
+| Muse Ember 1.1 | $0.06 | $0.02 | 41.2% | 56.3% |
+| GLM-5.3 Flash | $0.10 | $0.04 | 30.0% | 69.4% |
+| DeepSeek V4.1 Flash 1214 | $0.14 | $0.04 | 36.8% | 66.2% |
+| Mistral 5 Flash | $0.14 | $0.04 | 43.2% | 70.6% |
+| Qwen4 Max | $0.41 | $0.12 | 39.2% | 70.0% |
+| Claude Opus 5.5 | $0.72 | $0.29 | 29.2% | 75.3% |
+| Kimi K3.1 Pro | $1.24 | $0.29 | 50.8% | 75.2% |
+| Amazon Ergo 1.0 | $2.12 | $0.85 | 30.0% | 82.4% |
+| GPT-6.3 Astra | $4.21 | $0.88 | 57.6% | 74.2% |
+| Claude Fable 5.2 | $4.75 | $1.26 | 45.2% | 82.5% |
 
-Three models sit at exactly 41.0% recall and cost $0.49, $1.21 and $1.62 per
-pull request. If recall is what you are buying, two of those three are strictly
-worse deals.
+This is half of the board, in balanced mode. The [leaderboard](/leaderboard) has all 22 models.
 
-## The one that breaks the pattern
+Amazon Ergo 1.0 and GLM-5.3 Flash found exactly the same number of bugs, 75 each. Ergo costs more than 21 times as much per pull request. It's also more precise, 82.4% against 69.4%, so the money does buy fewer wrong comments.
 
-Gemini 3.7 Flash costs $0.27 per pull request, which is cheap, and $0.75 per bug
-found, which is not. It has the lowest recall on the board at 11.6%, so the few
-bugs it does find carry the whole cost.
+## Where paying more does find more bugs
 
-That is the arithmetic of low recall: a model can be cheap to run and expensive
-per unit of value.
+GPT-6.3 Astra found 144 bugs, more than any other model, and it's the second most expensive. Kimi K3.1 Pro is next with 127, at less than a third of the price. Going from Kimi to Astra costs about $3 more per pull request and finds 17 more bugs over the 30 we tested.
 
-## What this does not settle
+That can be a good trade on a payment service, and a bad one on an internal dashboard. You don't have to use the same model on both.
 
-Price moves. These figures are measured API cost at the time of the run, and a
-provider can change them next week. The ratios between models are the durable
-part; the absolute dollars are a snapshot.
+## A cheap model can still be expensive
 
-We also measure cost, not total cost of ownership. A model with 35% precision
-generates false positives that a human has to read and dismiss, and that time
-does not appear anywhere in this table. On a team where review attention is the
-scarce resource, a more precise model at twice the API cost can still be the
-cheaper choice.
+GPT-6 Luna costs $0.02 per pull request and found 11 bugs out of 250. That works out to $0.06 per bug, about five times what Qwen4 35B A3B costs for each bug it finds at almost the same price per pull request. Gemini 3.8 Flash is similar: $0.35 per pull request sounds fine until you see that it found 26 bugs, at $0.40 each.
+
+## What the table leaves out
+
+These are API list prices with prompt caching, collected between November 7 and December 20, 2026. Prices change, and Gemini 3.8 Flash was on a promotional price that ends on December 31.
+
+The table also doesn't count the time your team spends reading wrong comments. Muse Ember 1.1 posted 80 comments that didn't match a confirmed bug, against 45 for Mistral 5 Flash. At $0.06 against $0.14 per pull request, a few minutes of a developer's time costs more than the difference.

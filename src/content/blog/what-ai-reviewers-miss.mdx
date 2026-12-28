@@ -1,78 +1,67 @@
 ---
-title: When an AI reviewer misses a bug, the code was usually right there
-description: We classified 792 missed bugs across thirteen models. 79% were real misses, where the relevant code was available and the model did not find the problem. Only 5% were artifacts of the test setup.
+title: 41 bugs that all 22 AI reviewers missed
+description: Of the 250 confirmed bugs in our benchmark, 41 got past every model in balanced mode. Which ones get missed, and what a second model adds.
 date: '2026-08-22'
-dateModified: '2026-11-08'
+dateModified: '2026-12-28'
 keywords:
   - ai code review false negatives
   - ai code review accuracy
-  - why ai code review misses bugs
+  - bugs ai code review misses
 faq:
-  - q: "Why does AI code review miss bugs?"
-    a: "In the v1 benchmark (Aug–Sep 2026), mostly not for lack of context. Classifying all 792 bugs these models failed to find, 79% are genuine misses — the model already had access to the relevant code and simply didn't flag the problem. Only 5% were missed because a needed file wasn't available in the test setup."
-  - q: "Does a clean pass from an AI code reviewer mean a pull request has no bugs?"
-    a: "In the v1 benchmark (Aug–Sep 2026): No. The base rate here is that these models miss most real bugs, and when they miss, it's usually a genuine miss, not a gap in what they were shown. A clean pass from an AI gate shouldn't be read as evidence the pull request is bug-free."
-  - q: "What severity are the issues AI code reviewers actually flag?"
-    a: "In the v1 benchmark (Aug–Sep 2026), mostly medium. Across all models, 48% of reported findings are self-rated medium severity and only 3% critical — a wall of moderate comments is the typical output, with severe findings rare enough to get lost in it."
+  - q: "What bugs does AI code review miss?"
+    a: "On this benchmark, medium-severity bugs are missed more often than high-severity ones. In balanced mode the average model finds 43.2% of the high-severity bugs and 24.7% of the medium ones. 41 of the 250 confirmed bugs were missed by all 22 models, and 35 of those are medium severity."
+  - q: "Does a clean AI review mean the pull request has no bugs?"
+    a: "No. In balanced mode the median model finds 30.0% of the confirmed bugs, and 41 of 250 bugs were missed by every model we tested."
+  - q: "Is it worth running two AI review models on the same pull request?"
+    a: "It can raise coverage. GPT-6.3 Astra finds 144 of 250 bugs on its own in balanced mode, and 165 when we add the bugs found by Muse Ember 1.1, which costs $0.06 more per pull request. The false positives add up too: 50 for Astra and 80 for Muse Ember before removing duplicates."
 ---
 
-> **Note, 2026-11-07:** the numbers in this post come from the v1 benchmark (Aug–Sep 2026), which used a
-> different gold set, judge and cost method. The benchmark has since been re-run on a re-labelled gold set
-> with two review modes; see the [current leaderboard](/leaderboard) for today's numbers.
+*Updated December 28, 2026, with 22 models and 250 confirmed bugs. The previous version sorted misses into real misses and test artifacts. We no longer produce that classification, so those numbers are gone from this post.*
 
-It would be comforting if the misses were the benchmark's fault. They are not.
+One of the pull requests in our benchmark changes how Discourse renders its embeds. The new layout writes the full referring URL into the page, and the page is then cached for a minute under a key that doesn't include the referrer. A URL with a secret in its query string can end up being served to another visitor.
 
-Every bug a model failed to find gets classified. Either the code needed to spot
-it was served to the model and it still missed, or the bug points at code outside
-what the replay corpus could serve, or we cannot tell. Across all thirteen models
-and every pull request, the split is:
+It's a high-severity bug, and in balanced mode none of the 22 models found it.
 
-| Classification | Count | Share |
-| --- | --- | --- |
-| Real miss | 628 | 79% |
-| Untestable | 126 | 16% |
-| Not in corpus | 38 | 5% |
+## 41 of the 250 bugs got past every model
 
-**Four out of five misses are real.** The model had access to the code, asked for
-the files it wanted, produced its findings, and the bug a human caught was not
-among them.
+We looked at each confirmed bug and counted how many models found it in balanced mode, where a single agent reviews the pull request.
 
-## Why this classification exists at all
-
-A replay benchmark serves files from a snapshot. If a reviewer flagged something
-that depends on a file the snapshot never captured, scoring the model for missing
-it would be measuring our corpus, not the model. That is the "not in corpus"
-bucket, and at 5% it is small enough not to move any ranking.
-
-"Untestable" covers cases where we cannot establish whether the code was
-reachable. At 16% it is not nothing, and we exclude it from the fair-recall
-figure on each model page for that reason.
-
-What is left is the number that matters.
-
-## What models do report
-
-The severity mix of the findings models actually produce, across all thirteen:
-
-| Severity | Share of findings |
+| Found by | Bugs |
 | --- | --- |
-| Critical | 3% |
-| High | 29% |
-| Medium | 48% |
-| Low | 20% |
+| No model | 41 |
+| Exactly one model | 31 |
+| Between 2 and 10 models | 111 |
+| 11 models or more | 67 |
 
-Nearly half of everything these models say is graded medium by the model itself.
-Only 3% is called critical. That shapes the reading experience more than any
-recall number: a reviewer opening a pull request sees a wall of moderate
-observations, and the severe findings are rare enough to be easy to miss inside
-it.
+Only two bugs were found by all 22.
 
-## The uncomfortable reading
+Of the 41 that nobody found, 35 are medium severity, four are high and two are low. Besides the Discourse one, the high-severity group includes a guest list in cal.com that treats the same email address in different letter case as two people, which also lets it slip past the blacklist.
 
-If you deploy one of these as a gate, the base rate is that it misses most real
-bugs, and when it misses, it is not because the tooling failed it. That is worth
-knowing before the tool becomes the reason a human stops reading the diff.
+## High-severity bugs are found more often
 
-Every miss is published. The per-model pages list them with the original
-reviewer's description, so you can judge for yourself which kinds of bugs a given
-model walks past.
+| Severity | Bugs | Average recall | Best model |
+| --- | --- | --- | --- |
+| Critical | 4 | 36.4% | 75.0% |
+| High | 85 | 43.2% | 74.1% |
+| Medium | 154 | 24.7% | 50.6% |
+| Low | 7 | 5.8% | 28.6% |
+
+We wouldn't read much into the critical and low rows, with four and seven bugs. The gap between high and medium is based on 239 bugs, and it's good news if you mostly care about the severe ones. The average model still misses more than half of them.
+
+## Most of the missed bugs can be found
+
+In heavy mode, with nine specialist agents working next to the generalist, the number of bugs that every model missed drops from 41 to 20. If we put all 43 runs together, across both modes, only seven of the 250 bugs were never found.
+
+So for most of these bugs, some model was able to spot the problem with the same harness and the same code. A single run of a single model just doesn't get to all of them.
+
+## What a second model adds
+
+GPT-6.3 Astra finds 144 bugs on its own in balanced mode. Kimi K3.1 Pro finds 21 that Astra misses, which would take the pair to 165. Muse Ember 1.1 also adds 21, and it costs $0.06 per pull request.
+
+For comparison, Astra in heavy mode finds 163 bugs for $9.49 per pull request. Astra plus Muse Ember in balanced mode comes to about $4.27.
+
+We got the pair numbers by adding up separate runs, and we haven't tested the two models working together. The false positives also add up: 50 comments from Astra and 80 from Muse Ember didn't match a confirmed bug, before removing duplicates. Someone on your team has to read those.
+
+## Read the misses before you trust the tool
+
+Every [model page](/leaderboard) lists the bugs that the model missed. If you're thinking about letting an AI review stand in for a human one, start there and look for the kind of bug that has caused you an incident before.

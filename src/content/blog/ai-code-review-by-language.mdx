@@ -1,0 +1,52 @@
+---
+title: AI reviewers find twice as many bugs in Go as in Ruby
+description: Average recall across 22 models is 49.6% on Go and 23.6% on Ruby. We used to say Java was the hardest language, and that didn't hold up.
+date: '2026-08-22'
+dateModified: '2026-12-28'
+keywords:
+  - ai code review by language
+  - ai code review ruby
+  - ai code review java
+  - ai code review go
+faq:
+  - q: "Which programming language is hardest for AI code review?"
+    a: "On this benchmark, Ruby: the average model finds 23.6% of the bugs in balanced mode. Java (26.8%) and Python (27.4%) are close behind. Each language comes from a single project, so part of the difference may be the project and not the language."
+  - q: "What is the best AI code review model for Java?"
+    a: "Kimi K3.1 Pro in balanced mode, with 53.8% of the 39 Java bugs. In heavy mode it's GPT-6.3 Astra, with 69.2%. All of the Java pull requests come from Keycloak."
+  - q: "Does AI code review work better in some languages than others?"
+    a: "Yes, on this benchmark. All 22 models found a larger share of the bugs in Go than in Java, Python or Ruby. Average recall on Go is 49.6% in balanced mode."
+---
+
+*Updated December 28, 2026, with 22 models and 250 confirmed bugs. This post used to be called "AI reviewers are four times worse at Java than at Go". That was what our first list of 95 bugs showed. It didn't hold with a longer list and newer models.*
+
+The previous version of this post said that Java was by far the hardest language for AI reviewers, with 15.1% average recall. Since then we've relabelled the same 30 pull requests, taking the list from 95 bugs to 250, and tested newer models. Java is now at 26.8%, almost level with Python, and Ruby is the lowest of the five.
+
+Go is still where the models do best. All 22 found a larger share of the bugs in Go than in Java, Python or Ruby.
+
+## Recall by language
+
+This is balanced mode, where a single agent reviews the pull request.
+
+| Language | Project | Bugs | Average recall | Best model |
+| --- | --- | --- | --- | --- |
+| Go | Grafana | 25 | 49.6% | GPT-6.3 Astra, 88.0% |
+| TypeScript | cal.com | 78 | 34.7% | GPT-6.3 Astra, 64.1% |
+| Python | Sentry | 33 | 27.4% | GPT-6.3 Astra and Mistral 5 Flash, 51.5% |
+| Java | Keycloak | 39 | 26.8% | Kimi K3.1 Pro, 53.8% |
+| Ruby | Discourse | 75 | 23.6% | GPT-6.3 Astra, 46.7% |
+
+Heavy mode, which adds nine specialist agents, raises every row and keeps Go first and Ruby last: 61.0% and 30.9%.
+
+The best model also changes. Mistral 5 Flash is fourth on the overall ranking and tied for first with GPT-6.3 Astra on the Python pull requests. On Java, Kimi K3.1 Pro comes out ahead. If your code is mostly in one language, check that row on the [model pages](/leaderboard) before you go by the overall score.
+
+## It may be the project and not the language
+
+Each language here comes from one project, with six pull requests each. When we say Ruby, we mean Discourse. When we say Go, we mean Grafana, and only 25 bugs.
+
+That means we can't separate the language from the codebase. Discourse may be harder because of Ruby, because of how that project is written, or because of the six pull requests we picked. We'd need several projects per language to know, and we don't have them yet.
+
+## Test it on your own language
+
+The overall score hides a lot. GPT-6.3 Astra finds 57.6% of all the bugs, which is 88% on the Grafana pull requests and 46.7% on the Discourse ones.
+
+If you run a Rails app, a demo on a Go service won't tell you much. Try the reviewer on a few of your own merged pull requests where you already know which bugs came up later, and count how many it finds.

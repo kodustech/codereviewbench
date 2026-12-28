@@ -1,78 +1,60 @@
 ---
-title: One model on our board is right 74% of the time and finds 12% of the bugs
-description: Gemini 3.7 Flash has the best precision we measured and the worst recall. That is not a defect, it is a posture, and which posture you want depends on what the review is for.
+title: The most precise AI reviewer finds only 31% of the bugs
+description: GPT-6.1 Sol is right 93% of the time and missed 173 of 250 bugs. How to choose between a quiet AI reviewer and a thorough one.
 date: '2026-08-22'
-dateModified: '2026-12-12'
+dateModified: '2026-12-28'
 keywords:
   - ai code review precision
   - ai code review false positives
   - precision vs recall code review
 faq:
   - q: "What's the difference between precision and recall in AI code review?"
-    a: "Recall is the share of real bugs a model finds; precision is the share of its findings that are real bugs. No model on this benchmark leads both: in balanced mode the top-recall model (GPT-6.3 Astra, 58.8%) has 74.2% precision, and the top-precision model (GPT-6.1 Sol, 92.8%) finds 31.4%."
-  - q: "Which AI code review model produces the fewest false positives?"
-    a: "GPT-6.1 Sol: 92.8% precision with 31.4% recall in balanced mode, and 82.6% precision with 40.8% recall in heavy mode."
-  - q: "Should I pick an AI code reviewer with high precision or high recall?"
-    a: "Depends on where it runs. High precision matters when the review blocks a merge, since a false positive costs a developer's time and trust in the gate. High recall matters when the review is advisory, since a missed bug is the expensive failure there, not a noisy comment."
+    a: "Recall is the share of the known bugs that the model finds. Precision is the share of its comments that point to a known bug. In balanced mode GPT-6.3 Astra has the highest recall (57.6%, with 74.2% precision) and GPT-6.1 Sol has the highest precision (92.8%, with 30.8% recall)."
+  - q: "Which AI code review model has the fewest false positives?"
+    a: "Among models that find a useful share of the bugs, GPT-6.1 Sol: 92.8% precision and 30.8% recall in balanced mode, with 6 wrong comments across 30 pull requests. In heavy mode it has 82.6% precision and 40.0% recall."
+  - q: "Should I choose an AI code reviewer with high precision or high recall?"
+    a: "If the review can block a merge, start with precision, because every wrong comment stops someone. If the review is advisory and a person still reads the diff, you can accept more wrong comments in exchange for more bugs found."
 ---
 
-> **Note, 2026-11-07:** the numbers in this post come from the v1 benchmark (Aug–Sep 2026), which used a
-> different gold set, judge and cost method. The benchmark has since been re-run on a re-labelled gold set
-> with two review modes; see the [current leaderboard](/leaderboard) for today's numbers.
+*Updated December 28, 2026, with 22 models and 250 confirmed bugs. The previous version was about Gemini 3.7 Flash, which is no longer on the board.*
 
-Gemini 3.7 Flash finds 11.6% of the bugs human reviewers caught. When it does
-report something, it is right 73.9% of the time. Both numbers are the extreme of
-the board: the lowest recall we measured and the highest precision, by a wide
-margin on each.
+GPT-6.1 Sol posted 83 comments across the 30 pull requests in our benchmark, and 77 of them pointed to a confirmed bug. That's 92.8% precision, the highest on the board. It also missed 173 of the 250 bugs.
 
-Read as a ranking, that model is last. Read as a posture, it is doing something
-the others are not.
+Muse Ember 1.1 found 103 bugs, 26 more than Sol. To get there it posted 183 comments, and 80 of them didn't match anything on the list.
 
-## Two ways to be wrong
+Which one is better depends on what happens in your team when the review shows up.
 
-A code reviewer can fail in two directions. It can stay quiet about a real
-problem, or it can raise something that is not one. Recall measures the first,
-precision the second, and no model on this board is good at both.
+## Recall and precision, side by side
 
-| Model | Recall | Precision |
-| --- | --- | --- |
-| DeepSeek V4 Pro | 44.2% | 43.6% |
-| Kimi K2.7 Code | 37.9% | 50.0% |
-| GLM 5.2 | 35.2% | 47.0% |
-| Muse Spark 1.2 | 41.0% | 35.0% |
-| Gemini 3.7 Flash | 11.6% | 73.9% |
+| Model | Recall | Precision | Comments per PR | Unmatched comments |
+| --- | --- | --- | --- | --- |
+| GPT-6.3 Astra | 57.6% | 74.2% | 6.5 | 50 |
+| Claude Fable 5.2 | 45.2% | 82.5% | 4.6 | 24 |
+| Muse Ember 1.1 | 41.2% | 56.3% | 6.1 | 80 |
+| GPT-6.1 Sol | 30.8% | 92.8% | 2.8 | 6 |
+| Claude Sonnet 5.5 | 26.4% | 83.5% | 2.6 | 13 |
+| Muse Spark 1.2 | 26.0% | 48.5% | 4.5 | 69 |
 
-The model with the best recall is close to the middle on precision. The model
-with the best precision is last on recall. That trade is the shape of the whole
-board.
+This is balanced mode, with totals over 30 pull requests.
 
-## Which one you want is not a preference
+The two don't always trade off. GPT-6.3 Astra has the best recall and its precision is still above the median of 70.7%. Muse Spark 1.2 is low on both.
 
-It depends on what happens when the review fires.
+## If the review blocks a merge, start with precision
 
-If the review blocks a merge, precision is the cost that lands on people. A wrong
-block costs a developer twenty minutes and some goodwill, and it happens on every
-false positive. A team that stops trusting the gate routes around it, and then
-recall stops mattering because nobody is reading the output.
+A wrong comment on a blocking review stops someone who did nothing wrong. When it happens often enough, people start dismissing comments without reading them, and at that point it doesn't matter how many bugs the tool finds.
 
-If the review is advisory, running beside a human who reads the diff anyway, the
-calculus flips. A missed security regression is the expensive outcome, and a
-noisy suggestion costs a scroll.
+We'd start with a model like GPT-6.1 Sol or Claude Fable 5.2 here, and accept that it will let more bugs through.
 
-## Why one number cannot carry this
+## If a person still reads the diff, you can accept more noise
 
-F1 combines the two into a single figure, and we publish it because ranking needs
-a scalar. It also hides exactly the distinction above. Gemini 3.7 Flash has an F1
-of 20.0, which reads as "bad", when what it actually is is "extremely
-conservative".
+When the review is advisory, a wrong comment costs the time it takes to read and dismiss it. A missed bug can cost an incident. In that setup it makes sense to go for recall.
 
-Nothing in the aggregate tells you whether a model is quiet and accurate or loud
-and thorough. The precision column does, and it is the one to read second.
+Heavy mode, which adds nine specialist agents, goes in that direction. GPT-6.1 Sol goes from 77 bugs to 100, and its unmatched comments go from 6 to 21. That's 82.6% precision, still the highest in heavy mode.
 
-## The measurement caveat
+## Why we rank by F2
 
-Precision here is scored against the same golden set as recall: a finding counts
-as correct if it matches a bug a human reviewer reported on that pull request. A
-model that finds a genuine problem the humans did not mention is scored as a
-false positive. That penalises thorough models and flatters conservative ones,
-and it is a known limitation of using human review as ground truth.
+A leaderboard needs one number to sort by. We use F2, which combines both and gives recall more weight, because we think a missed bug usually costs more than a comment you dismiss. If you don't agree with that for your team, sort the [leaderboard](/leaderboard) by precision.
+
+## Some of the wrong comments may be right
+
+A comment only counts as correct if it matches one of the 250 confirmed bugs. If a model finds a real problem that isn't on the list, we score it as wrong. That hurts the models that comment more, so read their precision as a lower bound.
