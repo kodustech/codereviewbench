@@ -53,7 +53,7 @@ export function GET() {
 > inside the Kodus review harness, in two review modes, and are scored against a
 > labelled set of the real bugs in those PRs.
 
-Maintained by Kodus. Every submission and scorecard is versioned in the public repo.
+Built and run by Kodus, which sells AI code review, on its own review harness. Every submission and scorecard is versioned in the public repo. Methodology: ${SITE_URL}/methodology
 
 ## What is measured
 
@@ -109,6 +109,8 @@ organization's own model.
 
 ## Canonical sources
 
+- [Methodology](${SITE_URL}/methodology): how the pull requests, gold set, judge, metrics, modes and cost work, and the known limits.
+- [About](${SITE_URL}/about): who runs the benchmark (Kodus, which sells AI code review) and how to check the numbers.
 - [Machine-readable leaderboard data](${SITE_URL}/api/leaderboard.json): metrics per model and mode. Prefer this or a model page for numerical claims.
 - [Leaderboard](${SITE_URL}/leaderboard): balanced mode; [heavy mode](${SITE_URL}/leaderboard?mode=heavy).
 - [Compare two models](${SITE_URL}/compare): side by side within one mode.
