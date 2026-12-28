@@ -31,14 +31,17 @@ function ModelPicker({
   value,
   otherValue,
   onChange,
+  label,
 }: {
   entries: LeaderboardEntry[];
   value: string;
   otherValue: string;
   onChange: (modelId: string) => void;
+  label: string;
 }) {
   return (
     <select
+      aria-label={label}
       value={value}
       onChange={(e) => onChange(e.target.value)}
       className="w-full h-11 bg-[var(--surface)] shadow-[var(--shadow-control)] hover:shadow-[0_0_0_1px_var(--border-bright)] rounded-md px-4 text-[15px] font-medium text-[color:var(--foreground)] appearance-none cursor-pointer transition-shadow"
@@ -124,7 +127,7 @@ export default function CompareClient({ mode, otherModeHref, entries, entryA, en
       <div className="flex flex-col sm:grid sm:grid-cols-[1fr_auto_1fr] items-center gap-3 sm:gap-4 mb-10">
         <div className="flex items-center gap-3 w-full">
           <ProviderLogo provider={providerA} className="size-4" />
-          <ModelPicker entries={entries} value={entryA.modelId} otherValue={entryB.modelId} onChange={(v) => setModels(v, entryB.modelId)} />
+          <ModelPicker entries={entries} value={entryA.modelId} otherValue={entryB.modelId} onChange={(v) => setModels(v, entryB.modelId)} label="First model" />
         </div>
         <button
           onClick={() => setModels(entryB.modelId, entryA.modelId)}
@@ -134,7 +137,7 @@ export default function CompareClient({ mode, otherModeHref, entries, entryA, en
           <ArrowLeftRight className="size-4" />
         </button>
         <div className="flex items-center gap-3 w-full">
-          <ModelPicker entries={entries} value={entryB.modelId} otherValue={entryA.modelId} onChange={(v) => setModels(entryA.modelId, v)} />
+          <ModelPicker entries={entries} value={entryB.modelId} otherValue={entryA.modelId} onChange={(v) => setModels(entryA.modelId, v)} label="Second model" />
           <ProviderLogo provider={providerB} className="size-4" />
         </div>
       </div>
