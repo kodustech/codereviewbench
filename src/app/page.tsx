@@ -4,7 +4,7 @@ import meta from '@/lib/data/meta.json';
 import { displayNameOf, providerOf, modelSlug, REPO_LABELS, judgeLabel, MODE_DESCRIPTIONS } from '@/lib/constants';
 import { formatScore, formatMoney } from '@/lib/format';
 import { cn } from '@/lib/utils';
-import { entriesOf, entryFor } from '@/lib/entries';
+import { entriesOf, entryFor, lb } from '@/lib/entries';
 import { live } from '@/lib/live';
 import ProviderLogo from '@/components/shared/ProviderLogo';
 
@@ -43,6 +43,15 @@ export default function Home() {
   const bestHeavy = [...entriesOf('heavy')].sort((a, b) => b.recall - a.recall)[0];
   const lift = heavyLift();
   const judge = judgeLabel(meta.judges[0]);
+  // Same exception /methodology states: models whose scorecard asks for a
+  // reasoning effort instead of the vendor default.
+  const explicitReasoning = [
+    ...new Map(
+      lb.entries
+        .filter((e) => e.reasoningConfig !== 'vendor-default')
+        .map((e) => [e.modelId, { id: e.modelId, effort: e.reasoningEffort ?? 'custom' }]),
+    ).values(),
+  ];
 
   const steps = [
     {
@@ -160,8 +169,12 @@ export default function Home() {
       {/* Metodo: quatro colunas encostadas, separadas so por regua vertical. */}
       <section className="w-full max-w-[var(--page-max-width)] mx-auto px-6 sm:px-12 pt-32">
         <HeadingPair title="How the benchmark works">
-          Every model reviews the same {meta.totalCases} PRs against one gold set and one judge, once per mode, at vendor
-          defaults.
+          Every model reviews the same {meta.totalCases} PRs against one gold set and one judge, once per mode, at the
+          vendor&apos;s default reasoning
+          {explicitReasoning.length
+            ? `, except ${explicitReasoning.map((x) => displayNameOf(x.id)).join(', ')}, whose scorecards record an explicit ${[...new Set(explicitReasoning.map((x) => x.effort))].join(' or ')} reasoning effort`
+            : ''}
+          .
         </HeadingPair>
         <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 border-t border-[var(--border)]">
           {steps.map((s, i) => (
