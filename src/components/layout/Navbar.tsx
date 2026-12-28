@@ -2,18 +2,31 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Menu, X } from 'lucide-react';
-import { cn } from '@/lib/utils';
 import { useState } from 'react';
 
+// The navbar ships on every page, so it avoids `cn` (tailwind-merge, ~20 KB)
+// and lucide: plain class joins and two inline SVG paths are enough here.
+const cx = (...c: (string | false | undefined)[]) => c.filter(Boolean).join(' ');
+
 const NAV_LINKS = [
-  { href: '/', label: 'Home' },
-  { href: '/leaderboard', label: 'Leaderboard' },
+  { href: '/', label: 'Home', prefetch: true },
+  { href: '/leaderboard', label: 'Leaderboard', prefetch: true },
   // O active state usa startsWith, entao /compare/<a>-vs-<b> e /blog/<slug>
   // ja acendem o item pai sem precisar de entrada propria.
-  { href: '/compare', label: 'Compare' },
-  { href: '/blog', label: 'Blog' },
+  // /compare carries per-PR gold text (about 140 KB of RSC payload), too much
+  // to prefetch from every page.
+  { href: '/compare', label: 'Compare', prefetch: false },
+  { href: '/methodology', label: 'Methodology', prefetch: true },
+  { href: '/blog', label: 'Blog', prefetch: true },
 ];
+
+function MenuIcon({ open }: { open: boolean }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" className="size-5" aria-hidden="true">
+      {open ? <path d="M18 6 6 18M6 6l12 12" /> : <path d="M4 6h16M4 12h16M4 18h16" />}
+    </svg>
+  );
+}
 
 const REPO_URL = 'https://github.com/kodustech/codereviewbench';
 const CONTRIBUTE_URL = 'https://github.com/kodustech/kodus-ai/blob/main/evals/scorer/README.md';
@@ -48,8 +61,9 @@ export default function Navbar() {
               <Link
                 key={link.href}
                 href={link.href}
+                prefetch={link.prefetch ? undefined : false}
                 aria-current={isActive(pathname, link.href) ? 'page' : undefined}
-                className={cn(
+                className={cx(
                   'px-3 py-1.5 text-[13px] rounded-md transition-colors',
                   isActive(pathname, link.href)
                     ? 'text-[color:var(--foreground)]'
@@ -77,7 +91,7 @@ export default function Navbar() {
           aria-label="Toggle menu"
           aria-expanded={mobileOpen}
         >
-          {mobileOpen ? <X className="size-5" /> : <Menu className="size-5" />}
+          <MenuIcon open={mobileOpen} />
         </button>
       </div>
 
@@ -87,8 +101,9 @@ export default function Navbar() {
             <Link
               key={link.href}
               href={link.href}
+              prefetch={link.prefetch ? undefined : false}
               onClick={() => setMobileOpen(false)}
-              className={cn(
+              className={cx(
                 'text-base py-2 px-3 rounded-md transition-colors',
                 isActive(pathname, link.href)
                   ? 'text-[color:var(--foreground)] font-medium bg-[var(--surface-2)]'

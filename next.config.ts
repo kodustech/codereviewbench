@@ -8,6 +8,10 @@ const nextConfig: NextConfig = {
   output: "export",
   images: { unoptimized: true },
   reactCompiler: true,
+  // One small stylesheet (about 9 KB gzipped) inlined in <head> instead of a
+  // render-blocking request: first paint no longer waits for a second round
+  // trip on mobile.
+  experimental: { inlineCss: true },
   // `md`/`mdx` entram como extensoes de pagina pra que os posts em
   // src/content/blog possam ser importados como componente pelo /blog/[slug].
   pageExtensions: ["ts", "tsx", "js", "jsx", "md", "mdx"],

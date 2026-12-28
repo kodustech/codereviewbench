@@ -532,7 +532,7 @@ export default function LeaderboardClient() {
                           </span>
                         </td>
                         <td className="px-5 py-4">
-                          <Link href={`/model/${modelSlug(e.modelId)}`} className="flex items-center gap-2.5 group/link">
+                          <Link href={`/model/${modelSlug(e.modelId)}`} prefetch={false} className="flex items-center gap-2.5 group/link">
                             <ProviderLogo provider={provider} />
                             <span className="flex flex-col gap-0.5 min-w-0">
                               <span className="text-sm font-semibold tracking-tight text-[color:var(--foreground)] group-hover/link:text-[color:var(--accent)] transition-colors truncate">
