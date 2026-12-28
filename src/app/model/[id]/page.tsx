@@ -1,8 +1,11 @@
 import samplesData from '@/lib/data/samples.json';
-import { displayNameOf, modelSlug, MODE_LABELS } from '@/lib/constants';
+import { displayNameOf, modelSlug, providerOf } from '@/lib/constants';
 import { lb, entryFor, entriesOf, publishedModelIds, MODES } from '@/lib/entries';
 import type { CaseSample, ReviewMode } from '@/lib/types';
 import { notFound } from 'next/navigation';
+import { modelCopy } from '@/lib/summaries';
+import { SITE_URL } from '@/lib/site';
+import { breadcrumbs, DATASET_ID, jsonLd, OG_IMAGE, PUBLISHER_REF, resolvedTitle, WEBSITE_ID } from '@/lib/seo';
 import ModelDetailClient, { type ModelCaseRow } from './ModelDetailClient';
 
 const allCases = samplesData as unknown as CaseSample[];
@@ -19,15 +22,15 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   const { id } = await params;
   const modelId = resolve(id);
   if (!modelId) return { title: displayNameOf(id) };
-  const name = displayNameOf(modelId);
-  const parts = MODES.map((m) => {
-    const e = entryFor(modelId, m);
-    return e ? `${MODE_LABELS[m]}: F2 ${e.f2.toFixed(1)}, recall ${e.recall.toFixed(1)}%, precision ${e.precision.toFixed(1)}%` : null;
-  }).filter(Boolean);
+  const copy = modelCopy(modelId);
+  const url = `/model/${modelSlug(modelId)}`;
+  const title = resolvedTitle(copy.title);
   return {
-    title: `${name}: AI Code Review Benchmark Results`,
-    description: `How well does ${name} review code? Measured on 30 real merged PRs. ${parts.join('. ')}.`,
-    alternates: { canonical: `/model/${modelSlug(modelId)}` },
+    title: copy.title,
+    description: copy.description,
+    alternates: { canonical: url },
+    openGraph: { title, description: copy.description, url: `${SITE_URL}${url}`, type: 'website', images: [OG_IMAGE] },
+    twitter: { title, description: copy.description },
   };
 }
 
@@ -74,8 +77,43 @@ export default async function ModelDetailPage({ params }: { params: Promise<{ id
     MODES.map((m) => [m, entriesOf(m).filter((e) => e.modelId !== modelId).map((e) => e.modelId)]),
   ) as Record<ReviewMode, string[]>;
 
+  const copy = modelCopy(modelId);
+  const path = `/model/${modelSlug(modelId)}`;
+  const runAts = MODES.map((m) => entries[m]?.runAt).filter(Boolean) as string[];
+  const ld = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'WebPage',
+        '@id': `${SITE_URL}${path}`,
+        url: `${SITE_URL}${path}`,
+        name: copy.h1,
+        description: copy.summary.join(' '),
+        inLanguage: 'en',
+        isPartOf: { '@id': WEBSITE_ID },
+        publisher: PUBLISHER_REF,
+        isBasedOn: { '@id': DATASET_ID },
+        about: {
+          '@type': 'Thing',
+          name: displayNameOf(modelId),
+          description: `AI model from ${providerOf(modelId)}, measured as a code reviewer.`,
+        },
+        ...(runAts.length ? { dateModified: runAts.sort().at(-1) } : {}),
+      },
+      breadcrumbs([
+        { name: 'Home', path: '/' },
+        { name: 'Leaderboard', path: '/leaderboard' },
+        { name: displayNameOf(modelId), path },
+      ]),
+    ],
+  };
+
   return (
+    <>
+    <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(ld) }} />
     <ModelDetailClient
+      heading={copy.h1}
+      summary={copy.summary}
       modelId={modelId}
       entries={entries}
       averages={lb.averages}
@@ -83,5 +121,6 @@ export default async function ModelDetailPage({ params }: { params: Promise<{ id
       others={others}
       cases={cases}
     />
+    </>
   );
 }

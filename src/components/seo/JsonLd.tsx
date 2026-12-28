@@ -1,36 +1,36 @@
 import meta from '@/lib/data/meta.json';
 import { SITE_URL, SITE_NAME, SITE_DESCRIPTION } from '@/lib/site';
+import { DATASET_ID, jsonLd, ORGANIZATION, PUBLISHER_REF, WEBSITE_ID } from '@/lib/seo';
 
 /** JSON-LD do site. `Dataset` e o tipo certo aqui: isto e um benchmark com
  *  artefatos versionados e licenca, nao uma pagina de produto. Vale tanto pro
- *  Google entender que e dado real quanto pro Dataset Search indexar. */
+ *  Google entender que e dado real quanto pro Dataset Search indexar.
+ *  Kodus is the one publisher everywhere (ORGANIZATION in lib/seo.ts); page
+ *  graphs point at it by @id. */
 export default function JsonLd() {
   const graph = [
     {
       '@type': 'WebSite',
-      '@id': `${SITE_URL}/#website`,
+      '@id': WEBSITE_ID,
       url: SITE_URL,
       name: SITE_NAME,
       description: SITE_DESCRIPTION,
-      publisher: { '@id': `${SITE_URL}/#org` },
+      inLanguage: 'en',
+      publisher: PUBLISHER_REF,
     },
-    {
-      '@type': 'Organization',
-      '@id': `${SITE_URL}/#org`,
-      name: 'Kodus',
-      url: 'https://kodus.io',
-      logo: `${SITE_URL}/kodus-logo.webp`,
-    },
+    ORGANIZATION,
     {
       '@type': 'Dataset',
-      '@id': `${SITE_URL}/#dataset`,
+      '@id': DATASET_ID,
       name: 'CodeReviewBench: AI Code Review Benchmark',
       description: SITE_DESCRIPTION,
       url: `${SITE_URL}/leaderboard`,
       license: 'https://opensource.org/licenses/MIT',
       isAccessibleForFree: true,
-      creator: { '@id': `${SITE_URL}/#org` },
+      creator: PUBLISHER_REF,
+      publisher: PUBLISHER_REF,
       dateModified: meta.generatedAt,
+      measurementTechnique: `${SITE_URL}/methodology`,
       keywords: [
         'AI code review benchmark',
         'code review benchmark',
@@ -67,7 +67,7 @@ export default function JsonLd() {
     <script
       type="application/ld+json"
       // Conteudo estatico gerado por nos, sem entrada de usuario.
-      dangerouslySetInnerHTML={{ __html: JSON.stringify({ '@context': 'https://schema.org', '@graph': graph }) }}
+      dangerouslySetInnerHTML={{ __html: jsonLd({ '@context': 'https://schema.org', '@graph': graph }) }}
     />
   );
 }

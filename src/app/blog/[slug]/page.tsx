@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { allPostSlugs, postMeta } from '@/lib/blog';
 import { SITE_URL, SITE_NAME } from '@/lib/site';
+import { fitTitle, jsonLd, OG_IMAGE, ORGANIZATION, WEBSITE_ID } from '@/lib/seo';
 
 export function generateStaticParams() {
     // Inclui rascunho: a URL direta precisa funcionar pra revisao. O que o
@@ -25,7 +26,9 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     const m = postMeta(slug);
     if (!m) return { title: 'Post not found' };
     return {
-        title: m.title,
+        // The post's own title stays as written; only the site suffix is
+        // dropped when it would push the <title> past ~60 characters.
+        title: fitTitle(m.title),
         description: m.description,
         alternates: { canonical: `/blog/${slug}` },
         openGraph: {
@@ -37,7 +40,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
             // Next SUBSTITUI o openGraph herdado do layout em vez de mesclar:
             // sem `images` aqui o post ia pro ar com twitter:card
             // summary_large_image e zero og:image, ou seja, card social vazio.
-            images: [{ url: '/opengraph-image', width: 1200, height: 630 }],
+            images: [OG_IMAGE],
         },
         ...(m.draft ? { robots: { index: false, follow: false } } : {}),
     };
@@ -60,8 +63,11 @@ export default async function BlogPost({ params }: { params: Promise<{ slug: str
         description: m.description,
         datePublished: m.date,
         dateModified: m.dateModified,
+        image: { '@type': 'ImageObject', url: `${SITE_URL}${OG_IMAGE.url}`, width: OG_IMAGE.width, height: OG_IMAGE.height },
+        // Author left as it was: there is no named author to state yet.
         author: { '@type': 'Organization', name: SITE_NAME, url: SITE_URL },
-        publisher: { '@type': 'Organization', name: SITE_NAME, url: SITE_URL },
+        publisher: ORGANIZATION,
+        isPartOf: { '@id': WEBSITE_ID },
         mainEntityOfPage: { '@type': 'WebPage', '@id': `${SITE_URL}/blog/${slug}` },
         isAccessibleForFree: true,
     };
@@ -87,12 +93,12 @@ export default async function BlogPost({ params }: { params: Promise<{ slug: str
         <div className="max-w-[var(--page-max-width)] mx-auto w-full px-6 sm:px-12 py-12">
             <script
                 type="application/ld+json"
-                dangerouslySetInnerHTML={{ __html: JSON.stringify(articleLd) }}
+                dangerouslySetInnerHTML={{ __html: jsonLd(articleLd) }}
             />
             {faqLd ? (
                 <script
                     type="application/ld+json"
-                    dangerouslySetInnerHTML={{ __html: JSON.stringify(faqLd) }}
+                    dangerouslySetInnerHTML={{ __html: jsonLd(faqLd) }}
                 />
             ) : null}
             <header className="mb-12 max-w-[var(--reading-width)]">

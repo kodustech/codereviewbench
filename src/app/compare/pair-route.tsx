@@ -1,14 +1,17 @@
 import { notFound, permanentRedirect } from 'next/navigation';
 import type { ReviewMode } from '@/lib/types';
-import { allPairs, parsePairSlug, pairDiff, buildPerCase, pairHref } from '@/lib/compare';
-import { displayNameOf, MODE_LABELS } from '@/lib/constants';
+import { allPairs, parsePairSlug, buildPerCase, pairHref } from '@/lib/compare';
+import { displayNameOf } from '@/lib/constants';
 import { entriesOf, entryFor } from '@/lib/entries';
+import { pairCopy } from '@/lib/summaries';
+import { SITE_URL } from '@/lib/site';
+import { breadcrumbs, DATASET_ID, jsonLd, OG_IMAGE, PUBLISHER_REF, resolvedTitle, WEBSITE_ID } from '@/lib/seo';
 import CompareClient from './CompareClient';
 
 /**
  * Shared body of /compare/<pair> (balanced) and /compare/heavy/<pair>.
- * Both render the same CompareClient; the route adds a stable URL and unique
- * metadata per pair and mode.
+ * Both render the same CompareClient; the route adds a stable URL, a heading
+ * and summary written from the pair's data, and metadata per pair and mode.
  */
 export function pairStaticParams(mode: ReviewMode) {
     return allPairs(mode).map((p) => ({ pair: p.slug }));
@@ -17,17 +20,15 @@ export function pairStaticParams(mode: ReviewMode) {
 export function pairMetadata(mode: ReviewMode, pair: string) {
     const r = parsePairSlug(mode, pair);
     if (!r) return { title: 'Comparison not found' };
-    const { a, b } = r;
-    const d = pairDiff(a, b);
-    const na = displayNameOf(a.modelId);
-    const nb = displayNameOf(b.modelId);
-    const suffix = mode === 'heavy' ? ` (${MODE_LABELS.heavy} mode)` : '';
+    const copy = pairCopy(mode, r.a, r.b);
+    const url = pairHref(mode, r.canonicalSlug);
+    const title = resolvedTitle(copy.title);
     return {
-        title: `${na} vs ${nb} for Code Review${suffix}`,
-        description:
-            `${MODE_LABELS[mode]} mode: ${na} F2 ${a.f2.toFixed(0)} vs ${nb} F2 ${b.f2.toFixed(0)} on the same ${d.sharedCases} merged PRs. ` +
-            `${d.onlyA.length} bugs only ${na} caught, ${d.onlyB.length} only ${nb}.`,
-        alternates: { canonical: pairHref(mode, r.canonicalSlug) },
+        title: copy.title,
+        description: copy.description,
+        alternates: { canonical: url },
+        openGraph: { title, description: copy.description, url: `${SITE_URL}${url}`, type: 'website', images: [OG_IMAGE] },
+        twitter: { title, description: copy.description },
     };
 }
 
@@ -40,14 +41,48 @@ export function PairPage({ mode, pair }: { mode: ReviewMode; pair: string }) {
         entryFor(r.a.modelId, other) && entryFor(r.b.modelId, other)
             ? pairHref(other, r.canonicalSlug)
             : `/compare?mode=${other}`;
+    const copy = pairCopy(mode, r.a, r.b);
+    const path = pairHref(mode, r.canonicalSlug);
+    const runAts = [r.a.runAt, r.b.runAt].filter(Boolean) as string[];
+    const ld = {
+        '@context': 'https://schema.org',
+        '@graph': [
+            {
+                '@type': 'WebPage',
+                '@id': `${SITE_URL}${path}`,
+                url: `${SITE_URL}${path}`,
+                name: copy.h1,
+                description: copy.summary.join(' '),
+                inLanguage: 'en',
+                isPartOf: { '@id': WEBSITE_ID },
+                publisher: PUBLISHER_REF,
+                isBasedOn: { '@id': DATASET_ID },
+                about: [
+                    { '@type': 'Thing', name: displayNameOf(r.a.modelId) },
+                    { '@type': 'Thing', name: displayNameOf(r.b.modelId) },
+                ],
+                ...(runAts.length ? { dateModified: runAts.sort().at(-1) } : {}),
+            },
+            breadcrumbs([
+                { name: 'Home', path: '/' },
+                { name: 'Compare', path: '/compare' },
+                { name: `${displayNameOf(r.a.modelId)} vs ${displayNameOf(r.b.modelId)}`, path },
+            ]),
+        ],
+    };
     return (
-        <CompareClient
-            mode={mode}
-            otherModeHref={otherModeHref}
-            entries={entriesOf(mode)}
-            entryA={r.a}
-            entryB={r.b}
-            perCase={buildPerCase(r.a, r.b)}
-        />
+        <>
+            <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(ld) }} />
+            <CompareClient
+                mode={mode}
+                otherModeHref={otherModeHref}
+                entries={entriesOf(mode)}
+                entryA={r.a}
+                entryB={r.b}
+                perCase={buildPerCase(r.a, r.b)}
+                heading={copy.h1}
+                summary={copy.summary}
+            />
+        </>
     );
 }

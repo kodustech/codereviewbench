@@ -21,6 +21,10 @@ interface Props {
   // Zip ja feito no servidor (buildPerCase): mandar casesA/casesB inteiros
   // fazia o texto de cada golden atravessar o payload RSC duas vezes.
   perCase: PerCaseRow[];
+  /** H1. Pair pages name both models; the /compare index keeps a generic one. */
+  heading: string;
+  /** Sentences written on the server from the pair's data (lib/summaries). */
+  summary?: string[];
 }
 function ModelPicker({
   entries,
@@ -67,7 +71,7 @@ function pairPath(mode: ReviewMode, a: string, b: string): string {
   return mode === 'heavy' ? `/compare/heavy/${slug}` : `/compare/${slug}`;
 }
 
-export default function CompareClient({ mode, otherModeHref, entries, entryA, entryB, perCase }: Props) {
+export default function CompareClient({ mode, otherModeHref, entries, entryA, entryB, perCase, heading, summary }: Props) {
   const router = useRouter();
   // Navega pra rota canonica do par, nao pra ?a=&b=. As duas renderizavam a
   // mesma comparacao, mas a de query param declara canonical /compare — ou
@@ -93,9 +97,11 @@ export default function CompareClient({ mode, otherModeHref, entries, entryA, en
   return (
     <div className="max-w-[1200px] mx-auto w-full px-6 sm:px-12 py-12">
       <div className="mb-10">
-        <h1 className="text-3xl sm:text-4xl font-display text-[color:var(--foreground)] mb-3">Compare two models</h1>
-        <p className="text-[15px] text-[color:var(--muted)] max-w-2xl leading-relaxed mb-6">
-          Both models on the same {perCase.length} PRs and review mode, with the bugs each one found and missed.
+        <h1 className="text-3xl sm:text-4xl font-display text-[color:var(--foreground)] mb-3">{heading}</h1>
+        <p className="text-[15px] text-[color:var(--foreground-2)] max-w-3xl leading-relaxed mb-6">
+          {summary?.length
+            ? summary.join(' ')
+            : `Both models on the same ${perCase.length} PRs and review mode, with the bugs each one found and missed.`}
         </p>
         <div className="flex flex-wrap items-center gap-4">
           <div className="inline-flex p-1 bg-[var(--surface)] rounded-lg border border-[var(--border)]" role="group" aria-label="Review mode">
@@ -105,7 +111,7 @@ export default function CompareClient({ mode, otherModeHref, entries, entryA, en
                   {MODE_LABELS[m]}
                 </span>
               ) : (
-                <Link key={m} href={otherModeHref} className="px-4 py-2 text-sm font-semibold rounded-md text-[color:var(--muted)] hover:text-[color:var(--foreground)]">
+                <Link key={m} href={otherModeHref} prefetch={false} className="px-4 py-2 text-sm font-semibold rounded-md text-[color:var(--muted)] hover:text-[color:var(--foreground)]">
                   {MODE_LABELS[m]}
                 </Link>
               ),
@@ -135,11 +141,11 @@ export default function CompareClient({ mode, otherModeHref, entries, entryA, en
       {/* Stats */}
       <div className="card-hairline p-6 mb-6">
         <div className="grid grid-cols-[1fr_auto_1fr] gap-4 mb-2">
-          <Link href={`/model/${modelSlug(entryA.modelId)}`} className="text-sm font-semibold text-right text-[color:var(--foreground)] hover:text-[color:var(--accent)] transition-colors">
+          <Link href={`/model/${modelSlug(entryA.modelId)}`} prefetch={false} className="text-sm font-semibold text-right text-[color:var(--foreground)] hover:text-[color:var(--accent)] transition-colors">
             {displayNameOf(entryA.modelId)}
           </Link>
           <span className="w-28" />
-          <Link href={`/model/${modelSlug(entryB.modelId)}`} className="text-sm font-semibold text-[color:var(--foreground)] hover:text-[color:var(--accent)] transition-colors">
+          <Link href={`/model/${modelSlug(entryB.modelId)}`} prefetch={false} className="text-sm font-semibold text-[color:var(--foreground)] hover:text-[color:var(--accent)] transition-colors">
             {displayNameOf(entryB.modelId)}
           </Link>
         </div>
